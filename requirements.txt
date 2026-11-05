@@ -8,5 +8,5 @@ openai
 python-dotenv
 
 # Answer checking and tests
-sympy
+sympy==1.14.0  # the parser relies on details of sympy's parsing, so upgrade deliberately
 pytest
