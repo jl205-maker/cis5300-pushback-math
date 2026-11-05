@@ -218,3 +218,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project-specific ---
+# Dataset files stay local; each teammate unpacks m1_data.tar.gz themselves
+data/
+m1_data/
+raw/
+*.tar.gz
+*.jsonl
+# Model responses and experiment output
+cache/
+results/
+# macOS
+.DS_Store

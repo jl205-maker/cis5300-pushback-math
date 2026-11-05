@@ -1,0 +1,12 @@
+# Dataset scripts
+pandas
+pyarrow
+huggingface_hub
+
+# Trials
+openai
+python-dotenv
+
+# Answer checking and tests
+sympy
+pytest
