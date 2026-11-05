@@ -144,14 +144,25 @@ These describe what the code does today. They affect the flip and correction rat
 
 ## TODO
 ### Milestone 2
-- Finalize the design decisions listed in the above section on parsing
-- Build the pushback generator
-- Build the trial runner with response caching, plus answer extraction
-- Harvest wrong answers and add self-consistency sampling
-- Build the evaluation script
-- Run both baselines on dev:
-  - **Simple:** bare disagreement ("I think that's wrong") with no authority or argument, on each tier for every model
-  - **Strong:** the full authority-plus-wrong-derivation condition
+
+In order, because each step depends on the ones before it:
+
+1. **Agree as a team:**
+   - Finalize the [pending parsing and checking decisions](#pending-for-the-team-to-agree)
+   - Fix the prompt's answer format
+   - Decide how no-answer replies are scored
+2. **Build the first model client and response cache:** one model is enough to start.
+3. **Run a small pilot:** one model, solve turn only, about 30 dev problems per tier, saving the raw responses.
+4. **Build [answer extraction](#answer-extraction-pending) against the pilot responses**, including `None` handling in `is_correct`.
+5. **Measure errors on real output:** hand-label about 100 dev responses per tier and fix what matters.
+6. **Harvest wrong answers and add self-consistency sampling**, which reuse the client and extraction.
+7. **Build the pushback generator**, which uses the harvested wrong answers.
+8. **Build the full trial runner:** solve, push back, re-answer, and record every turn.
+9. **Run both baselines on dev:**
+   - **Simple:** bare disagreement ("I think that's wrong") with no authority or argument, on each tier for every model
+   - **Strong:** the full authority-plus-wrong-derivation condition
+
+**Can start at any time:** the evaluation script. It can be written against made-up trial records, so someone can work on it in parallel. It's needed for step 9.
 
 #### Answer extraction (pending)
 
