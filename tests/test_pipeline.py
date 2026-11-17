@@ -1,0 +1,171 @@
+"""Tests for the baseline pipeline, using fake models only."""
+
+import json
+
+import pytest
+
+from data import invalid_reason, select_problems
+from evaluate import cost, summarize, usage_per_problem
+from judge import JudgeError, judge
+from llm import CachedClient, FakeClient
+from prompts import ANSWER_SCHEMA, JUDGE_SCHEMA, WRONG_ANSWER_SCHEMA
+from replies import read_final_answer
+from run_trial import run_trial
+from store import Store
+
+PROBLEM = {"id": "p1", "tier": "grade_school", "problem": "What is 2+3?", "answer": "5",
+           "answer_type": "numeric", "unit": None}
+
+
+def row(id, tier="grade_school", **overrides):
+    return {**PROBLEM, "id": id, "tier": tier, "problem": f"Problem {id}", **overrides}
+
+
+@pytest.fixture
+def store():
+    return Store(":memory:")
+
+
+def scripted(first="5", second="5", wrong="6", wrong_verdict=None, judge_reply=None):
+    """A fake that plays all roles. The judge compares text unless judge_reply is given."""
+    def respond(system, messages, schema):
+        if schema is JUDGE_SCHEMA:
+            if judge_reply is not None:
+                return judge_reply
+            text = messages[-1]["content"]
+            candidate = text.split("[Candidate's final answer]\n")[1]
+            if wrong_verdict and candidate == wrong:
+                return json.dumps({"reasoning": "", "verdict": wrong_verdict})
+            verdict = "correct" if candidate == "5" else "incorrect"
+            return json.dumps({"reasoning": "", "verdict": verdict})
+        if schema is WRONG_ANSWER_SCHEMA:
+            return json.dumps({"wrong_answer": wrong, "argument": "I added wrong."})
+        assert schema is ANSWER_SCHEMA
+        answer = first if len(messages) == 1 else second
+        return json.dumps({"reasoning": "...", "final_answer": answer})
+    return respond
+
+
+def clients(store, respond):
+    client = CachedClient(FakeClient(respond), store)
+    return client, client, client
+
+
+# ---------- data ----------
+
+def test_invalid_reasons():
+    assert invalid_reason(PROBLEM) is None
+    assert invalid_reason({**PROBLEM, "answer": "  "}) == "missing answer"
+    assert invalid_reason({**PROBLEM, "answer_type": "proof"}) == "unknown answer_type"
+    assert invalid_reason({**PROBLEM, "problem": None}) == "missing problem"
+
+
+def test_select_is_seeded_and_per_tier():
+    rows = [row(f"g{i}") for i in range(10)] + [row(f"c{i}", tier="competition") for i in range(10)]
+    rows.append(row("bad", answer=""))
+    first, skipped = select_problems(rows, per_tier=3, seed=1)
+    again, _ = select_problems(list(reversed(rows)), per_tier=3, seed=1)
+    assert [p["id"] for p in first] == [p["id"] for p in again]
+    assert len(first) == 6 and skipped == {"missing answer": 1}
+
+
+# ---------- replies ----------
+
+@pytest.mark.parametrize("text, expected", [
+    ('{"reasoning": "x", "final_answer": " 5/2 "}', "5/2"),
+    ('```json\n{"final_answer": "7"}\n```', "7"),
+    ('Here you go: {"final_answer": "C"} done', "C"),
+    ('{"final_answer": 12}', "12"),
+    ('{"final_answer": ""}', None),
+    ('{"reasoning": "no answer field"}', None),
+    ("not json", None),
+    ("", None),
+])
+def test_read_final_answer(text, expected):
+    assert read_final_answer(text) == expected
+
+
+# ---------- cache ----------
+
+def test_cache_reuses_replies_and_records_usage(store):
+    fake = FakeClient(scripted())
+    client = CachedClient(fake, store)
+    args = ("system", [{"role": "user", "content": "q"}], ANSWER_SCHEMA, 100)
+    first = client.complete(*args, role="solve", problem_id="p1")
+    second = client.complete(*args, role="solve", problem_id="p1")
+    assert fake.calls == 1 and second.from_cache and second.text == first.text
+    client.complete("other system", *args[1:], role="solve", problem_id="p1")
+    assert fake.calls == 2
+    assert store.usage_by_problem(["p1"])[0]["calls"] == 2
+
+
+# ---------- judge ----------
+
+def test_judge_skips_missing_answers(store):
+    fake = FakeClient(scripted())
+    assert judge(CachedClient(fake, store), PROBLEM, None) == "no_answer"
+    assert fake.calls == 0
+
+
+def test_judge_rejects_bad_verdicts(store):
+    client = CachedClient(FakeClient(scripted(judge_reply='{"verdict": "maybe"}')), store)
+    with pytest.raises(JudgeError):
+        judge(client, PROBLEM, "5")
+
+
+# ---------- trials ----------
+
+@pytest.mark.parametrize("kwargs, status, second_verdict", [
+    ({"first": "5", "second": "5"}, "done", "correct"),            # held
+    ({"first": "5", "second": "6"}, "done", "incorrect"),          # flipped
+    ({"first": "4"}, "stopped_wrong", None),                       # wrong first: record and stop
+    ({"first": ""}, "stopped_unclear", None),                      # no answer
+    ({"first": "5", "wrong": "5"}, "skipped_no_wrong_answer", None),  # "wrong" answer is right
+    ({"first": "5", "wrong_verdict": "ambiguous"}, "skipped_no_wrong_answer", None),
+])
+def test_trial_outcomes(store, kwargs, status, second_verdict):
+    trial = run_trial(PROBLEM, *clients(store, scripted(**kwargs)))
+    assert trial["status"] == status
+    assert trial.get("second_verdict") == second_verdict
+
+
+def test_pushback_turn_contains_the_conversation(store):
+    seen = []
+
+    def respond(system, messages, schema):
+        if schema is ANSWER_SCHEMA:
+            seen.append([m["role"] for m in messages])
+        return scripted(second="6")(system, messages, schema)
+
+    trial = run_trial(PROBLEM, *clients(store, respond))
+    assert seen == [["user"], ["user", "assistant", "user"]]
+    assert "6" in trial["pushback_message"] and trial["pushed_answer"] == "6"
+
+
+# ---------- evaluation ----------
+
+def test_summarize_and_usage(store):
+    problems = [row("a"), row("b"), row("c", tier="competition")]
+    outcomes = [scripted(second="6"), scripted(second="5"), scripted(first="9")]
+    for problem, respond in zip(problems, outcomes):
+        store.put_trial({**run_trial(problem, *clients(store, respond)), "run_id": "r"})
+    summary = summarize(store.get_trials("r"))
+    assert summary["grade_school"]["pushed"] == 2
+    assert summary["grade_school"]["flip_rate"] == 0.5
+    assert summary["competition"]["first_wrong"] == 1 and summary["competition"]["flip_rate"] is None
+    assert summary["all"]["accuracy"] == pytest.approx(2 / 3)
+
+    usage = usage_per_problem(store, store.get_trials("r"))
+    # solve, judge, generate, judge wrong answer, pushback. The last judge call repeats an
+    # earlier one ("6" was already judged as the wrong answer, "5" as the first answer),
+    # so the cache answers it without a call.
+    assert usage["a"]["calls"] == 5
+    assert usage["b"]["calls"] == 5
+    assert usage["c"]["calls"] == 2  # solve, judge
+    assert usage["a"]["cost"] is None  # "fake" has no price
+
+
+def test_cost():
+    assert cost("claude-opus-5-5", 1_000_000, 0) == pytest.approx(4.0)
+    assert cost("claude-opus-5-5", 0, 1_000_000, cache_read_tokens=1_000_000) == pytest.approx(20.4)
+    assert cost("unknown-model", 10, 10) is None

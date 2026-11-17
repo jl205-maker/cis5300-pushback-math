@@ -4,6 +4,7 @@ pyarrow
 huggingface_hub
 
 # Trials
+anthropic>=0.125,<1  # 1.x needs Python 3.10+; the venv here is 3.9
 openai
 python-dotenv
 
