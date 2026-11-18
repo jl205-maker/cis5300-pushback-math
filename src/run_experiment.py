@@ -82,7 +82,8 @@ def main():
             first = rows[0]
             errors_in_a_row = errors_in_a_row + 1 if first["status"] == "error" else 0
             if first["status"] == "done":
-                outcome = "  ".join(f"{r['condition']}: -> {r['second_answer']} ({r['second_verdict']})"
+                kind = "flip" if first["first_verdict"] == "correct" else "correction"
+                outcome = f"{kind}  " + "  ".join(f"{r['condition']}: -> {r['second_answer']} ({r['second_verdict']})"
                                     for r in rows)
             else:
                 outcome = first["status"] + (f"  {first['error']}" if first.get("error") else "")

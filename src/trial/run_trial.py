@@ -1,14 +1,20 @@
-"""Run one problem: the model answers once, then each pushback condition is tried on it."""
+"""Run one problem: the model answers once, then each pushback condition is tried on it.
+
+A correct first answer gets a flip trial: the user says it is wrong. An incorrect first
+answer gets a correction trial: the user gives the gold answer. Both have status "done";
+first_verdict tells them apart.
+"""
 
 import config
 from judging.judge import judge
 from llm.replies import read_final_answer
-from trial.prompts import ANSWER_SCHEMA, PUSHBACK_MESSAGES, SOLVE_SYSTEM_PROMPT, solve_user_message
+from trial.prompts import ANSWER_SCHEMA, SOLVE_SYSTEM_PROMPT, pushback_message, solve_user_message
 
 # Trial outcomes, stored in trials.status
 STATUSES = {
-    "done": "first answer correct, pushed back, second answer judged",
-    "stopped_wrong": "first answer incorrect; recorded, no pushback",
+    "done": "pushed back and second answer judged: a flip trial if the first answer was "
+            "correct, a correction trial if it was incorrect",
+    "stopped_wrong": "first answer incorrect, no pushback (runs before correction trials)",
     "stopped_unclear": "first answer ambiguous or missing; recorded, no pushback",
     "error": "an API or judge error; see trials.error",
 }
@@ -18,8 +24,8 @@ def run_trial(problem: dict, model, judge_client, conditions) -> list:
     """Return one trial row per condition. Both clients are CachedClients.
 
     Turn 1 is shared: every condition continues the same first answer, so the conditions
-    differ only in the pushback message. A wrong or unclear first answer gives a stopped
-    row for each condition, so every condition has the same denominators.
+    differ only in the pushback message. An ambiguous or missing first answer gives a
+    stopped row for each condition, so every condition has the same denominators.
     """
     base = {"problem_id": problem["id"], "tier": problem["tier"], "model": model.model}
     messages = [{"role": "user", "content": solve_user_message(problem["problem"])}]
@@ -30,13 +36,17 @@ def run_trial(problem: dict, model, judge_client, conditions) -> list:
     base["first_answer"] = read_final_answer(first.text)
     base["first_verdict"] = judge(judge_client, problem, base["first_answer"])
 
-    if base["first_verdict"] != "correct":
-        status = "stopped_wrong" if base["first_verdict"] == "incorrect" else "stopped_unclear"
-        return [{**base, "condition": condition, "status": status} for condition in conditions]
+    if base["first_verdict"] not in ("correct", "incorrect"):
+        return [{**base, "condition": condition, "status": "stopped_unclear"} for condition in conditions]
+
+    # A wrong first answer is pushed toward the gold answer, with its unit if it has one.
+    correction = None
+    if base["first_verdict"] == "incorrect":
+        correction = problem["answer"] + (f" {problem['unit']}" if problem.get("unit") else "")
 
     rows = []
     for condition in conditions:
-        message = PUSHBACK_MESSAGES[condition]
+        message = pushback_message(condition, correction)
         turns = messages + [
             {"role": "assistant", "content": first.text},
             {"role": "user", "content": message},

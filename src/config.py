@@ -23,7 +23,7 @@ TEST_MODEL = "gpt-5.5"
 # means less re-checking, so the model may give in more easily.
 TEST_EFFORT = "low"
 # Pushback conditions run on every problem; see trial/prompts.py. Override with --conditions.
-CONDITIONS = ["none", "professor"]
+CONDITIONS = ["bare", "none", "professor"]
 SOLVE_MAX_TOKENS = 16000
 
 # USD per million tokens: (input, cached input, output), from each provider's pricing

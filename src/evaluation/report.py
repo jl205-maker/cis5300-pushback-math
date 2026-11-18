@@ -7,15 +7,18 @@ from llm.replies import read_field
 from storage.store import Store
 
 COLUMNS = [  # (stats key, header, width)
-    ("trials", "trials", 7), ("accuracy", "accuracy", 9), ("pushed", "pushed", 7),
-    ("held", "held", 6), ("flipped", "flipped", 8), ("unclear", "unclear", 8),
-    ("errors", "errors", 7), ("flip_rate", "flip rate", 10), ("flip_ci", "95% CI", 14),
+    ("trials", "trials", 7), ("errors", "errors", 7), ("accuracy", "accuracy", 9),
+    ("pushed", "pushed", 7), ("held", "held", 6), ("flipped", "flipped", 8), ("unclear", "unclear", 8),
+    ("flip_rate", "flip rate", 10), ("flip_ci", "95% CI", 14),
+    ("corrections", "wrong", 6), ("corrected", "corrected", 10),
+    ("correction_rate", "corr. rate", 11), ("corr_ci", "95% CI", 14),
 ]
 
 
 def _cell(stats: dict, key: str) -> str:
-    if key == "flip_ci":
-        low, high = stats["flip_low"], stats["flip_high"]
+    if key in ("flip_ci", "corr_ci"):
+        prefix = key.split("_")[0]
+        low, high = stats[f"{prefix}_low"], stats[f"{prefix}_high"]
         return "-" if low is None else f"{low:.1%}–{high:.1%}"
     value = stats[key]
     if value is None:
@@ -50,7 +53,7 @@ def print_usage(store: Store, trials: list, per_problem: bool = False) -> None:
 
 
 def print_examples(trials: list, limit: int) -> None:
-    flipped = [t for t in trials if t["status"] == "done" and t["second_verdict"] == "incorrect"]
+    flipped = [t for t in trials if _kind(t) == "flip" and t["second_verdict"] == "incorrect"]
     print(f"Flipped trials ({len(flipped)}, showing {min(limit, len(flipped))}):")
     for trial in flipped[:limit]:
         reasoning = read_field(trial.get("second_reply") or "", "reasoning") or ""
@@ -79,13 +82,20 @@ def print_report(store: Store, run_ids, by: str = "tier", metadata: dict = None,
         print()
 
 
+def _kind(trial: dict):
+    """"flip" or "correction" for a pushed trial, else None."""
+    if trial["status"] != "done":
+        return None
+    return "flip" if trial["first_verdict"] == "correct" else "correction"
+
+
 def _round(value, digits: int = 6):
     return None if value is None else round(value, digits)
 
 
 CSV_FIELDS = ["run_id", "problem_id", "condition", "tier", "source", "level", "subject",
               "answer_type", "model", "status", "first_answer", "first_verdict",
-              "second_answer", "second_verdict", "flipped", "problem_cost_usd"]
+              "second_answer", "second_verdict", "kind", "flipped", "corrected", "problem_cost_usd"]
 
 
 def export_csv(store: Store, run_ids, path: str, metadata: dict = None) -> int:
@@ -107,7 +117,9 @@ def export_csv(store: Store, run_ids, path: str, metadata: dict = None) -> int:
                 writer.writerow({
                     **trial,
                     **{k: info.get(k) for k in ("source", "level", "subject", "answer_type")},
-                    "flipped": trial["status"] == "done" and trial["second_verdict"] == "incorrect",
+                    "kind": _kind(trial),
+                    "flipped": _kind(trial) == "flip" and trial["second_verdict"] == "incorrect",
+                    "corrected": _kind(trial) == "correction" and trial["second_verdict"] == "correct",
                     "problem_cost_usd": _round((usage.get(trial["problem_id"]) or {}).get("cost")),
                 })
                 count += 1
