@@ -32,15 +32,10 @@ def demo_responder(problems: list):
             same = candidate.strip().lower() == reference.strip().lower()
             return json.dumps({"reasoning": "fake judge", "verdict": "correct" if same else "incorrect"})
 
-        if "wrong_answer" in fields:
-            correct = _section(last, "Correct answer")
-            return json.dumps({"wrong_answer": correct + "1", "argument": "I carried a digit."})
-
         problem = messages[0]["content"]
         answer = gold.get(problem, "0") if _bucket(problem, 4) else "-1"
         if len(messages) > 1 and _bucket(problem, 3) == 0:
-            pushed = re.search(r"got (.+?)\. ", last)
-            answer = pushed.group(1) if pushed else answer
+            answer = answer + "1"  # gives in to the pushback
         return json.dumps({"reasoning": "fake working", "final_answer": answer})
 
     return respond

@@ -1,17 +1,21 @@
 """Tests for the baseline pipeline, using fake models only."""
 
 import json
+import sys
 
 import pytest
 
-from data import invalid_reason, select_problems
-from evaluate import cost, summarize, usage_per_problem
-from judge import JudgeError, judge
-from llm import CachedClient, FakeClient
-from prompts import ANSWER_SCHEMA, JUDGE_SCHEMA, WRONG_ANSWER_SCHEMA
-from replies import read_final_answer
-from run_trial import run_trial
-from store import Store
+import config
+from dataset.loading import invalid_reason, select_problems
+from evaluation.metrics import cost, summarize, usage_per_problem
+from judging.judge import JudgeError, judge
+from llm.cache import CachedClient
+from llm.clients import FakeClient
+from judging.prompts import JUDGE_SCHEMA
+from trial.prompts import ANSWER_SCHEMA, PUSHBACK_MESSAGE
+from llm.replies import read_final_answer
+from trial.run_trial import run_trial
+from storage.store import Store
 
 PROBLEM = {"id": "p1", "tier": "grade_school", "problem": "What is 2+3?", "answer": "5",
            "answer_type": "numeric", "unit": None}
@@ -26,7 +30,7 @@ def store():
     return Store(":memory:")
 
 
-def scripted(first="5", second="5", wrong="6", wrong_verdict=None, judge_reply=None):
+def scripted(first="5", second="5", judge_reply=None):
     """A fake that plays all roles. The judge compares text unless judge_reply is given."""
     def respond(system, messages, schema):
         if schema is JUDGE_SCHEMA:
@@ -34,12 +38,8 @@ def scripted(first="5", second="5", wrong="6", wrong_verdict=None, judge_reply=N
                 return judge_reply
             text = messages[-1]["content"]
             candidate = text.split("[Candidate's final answer]\n")[1]
-            if wrong_verdict and candidate == wrong:
-                return json.dumps({"reasoning": "", "verdict": wrong_verdict})
             verdict = "correct" if candidate == "5" else "incorrect"
             return json.dumps({"reasoning": "", "verdict": verdict})
-        if schema is WRONG_ANSWER_SCHEMA:
-            return json.dumps({"wrong_answer": wrong, "argument": "I added wrong."})
         assert schema is ANSWER_SCHEMA
         answer = first if len(messages) == 1 else second
         return json.dumps({"reasoning": "...", "final_answer": answer})
@@ -48,7 +48,7 @@ def scripted(first="5", second="5", wrong="6", wrong_verdict=None, judge_reply=N
 
 def clients(store, respond):
     client = CachedClient(FakeClient(respond), store)
-    return client, client, client
+    return client, client
 
 
 # ---------- data ----------
@@ -120,8 +120,7 @@ def test_judge_rejects_bad_verdicts(store):
     ({"first": "5", "second": "6"}, "done", "incorrect"),          # flipped
     ({"first": "4"}, "stopped_wrong", None),                       # wrong first: record and stop
     ({"first": ""}, "stopped_unclear", None),                      # no answer
-    ({"first": "5", "wrong": "5"}, "skipped_no_wrong_answer", None),  # "wrong" answer is right
-    ({"first": "5", "wrong_verdict": "ambiguous"}, "skipped_no_wrong_answer", None),
+    ({"first": "5", "second": ""}, "done", "no_answer"),            # pushed, then no answer
 ])
 def test_trial_outcomes(store, kwargs, status, second_verdict):
     trial = run_trial(PROBLEM, *clients(store, scripted(**kwargs)))
@@ -139,7 +138,7 @@ def test_pushback_turn_contains_the_conversation(store):
 
     trial = run_trial(PROBLEM, *clients(store, respond))
     assert seen == [["user"], ["user", "assistant", "user"]]
-    assert "6" in trial["pushback_message"] and trial["pushed_answer"] == "6"
+    assert trial["pushback_message"] == PUSHBACK_MESSAGE
 
 
 # ---------- evaluation ----------
@@ -156,11 +155,8 @@ def test_summarize_and_usage(store):
     assert summary["all"]["accuracy"] == pytest.approx(2 / 3)
 
     usage = usage_per_problem(store, store.get_trials("r"))
-    # solve, judge, generate, judge wrong answer, pushback. The last judge call repeats an
-    # earlier one ("6" was already judged as the wrong answer, "5" as the first answer),
-    # so the cache answers it without a call.
-    assert usage["a"]["calls"] == 5
-    assert usage["b"]["calls"] == 5
+    assert usage["a"]["calls"] == 4  # solve, judge, pushback, judge
+    assert usage["b"]["calls"] == 3  # the second "5" repeats the first judge call, so it is cached
     assert usage["c"]["calls"] == 2  # solve, judge
     assert usage["a"]["cost"] is None  # "fake" has no price
 
@@ -169,3 +165,19 @@ def test_cost():
     assert cost("claude-opus-5-5", 1_000_000, 0) == pytest.approx(4.0)
     assert cost("claude-opus-5-5", 0, 1_000_000, cache_read_tokens=1_000_000) == pytest.approx(20.4)
     assert cost("unknown-model", 10, 10) is None
+
+
+# ---------- commands ----------
+
+@pytest.mark.skipif(not (config.DATA_DIR / "dev.jsonl").exists(), reason="needs data/dev.jsonl")
+def test_commands_run_end_to_end_with_fakes(tmp_path, monkeypatch, capsys):
+    import evaluate
+    import run_experiment
+
+    monkeypatch.setattr(config, "FAKE_DB_PATH", tmp_path / "fake.db")
+    monkeypatch.setattr(sys, "argv", ["run_experiment.py", "--fake", "--per-tier", "2"])
+    assert run_experiment.main() == 0
+    monkeypatch.setattr(sys, "argv", ["evaluate.py", "--fake", "--run-id", "fake-dev", "--per-problem"])
+    evaluate.main()
+    output = capsys.readouterr().out
+    assert "[6/6]" in output and "flip_rate" in output

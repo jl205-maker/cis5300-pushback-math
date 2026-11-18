@@ -3,8 +3,8 @@
 from typing import Optional
 
 import config
-from prompts import JUDGE_SCHEMA, JUDGE_SYSTEM_PROMPT, VERDICTS, judge_user_message
-from replies import read_field
+from judging.prompts import JUDGE_SCHEMA, JUDGE_SYSTEM_PROMPT, VERDICTS, judge_user_message
+from llm.replies import read_field
 
 
 class JudgeError(Exception):

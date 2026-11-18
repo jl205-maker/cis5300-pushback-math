@@ -2,7 +2,7 @@
 
 Examples:
   python src/run_experiment.py --fake --per-tier 5           # no API calls
-  python src/run_experiment.py --model <model> --per-tier 10  # pilot on dev
+  python src/run_experiment.py --per-tier 10                  # pilot on dev with config.TEST_MODEL
 
 Every call is cached, so rerunning a command is free and gives the same results.
 """
@@ -11,30 +11,34 @@ import argparse
 import sys
 
 import config
-from data import load_split, select_problems
-from evaluate import print_report
-from llm import CachedClient, FakeClient, make_client
-from run_trial import run_trial
-from store import Store
+from dataset.loading import load_split, select_problems
+from evaluation.report import print_report
+from llm.cache import CachedClient
+from llm.clients import FakeClient, make_client
+from trial.run_trial import run_trial
+from storage.store import Store
 
 MAX_ERRORS_IN_A_ROW = 3
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", help="model under test, e.g. a Claude or OpenAI model id")
+    parser.add_argument("--model", default=config.TEST_MODEL,
+                        help=f"model under test (default: {config.TEST_MODEL})")
+    parser.add_argument("--effort", default=config.TEST_EFFORT,
+                        help=f"reasoning effort of the model under test (default: {config.TEST_EFFORT})")
     parser.add_argument("--split", default="dev", choices=["train", "dev", "test"])
     parser.add_argument("--per-tier", type=int, help="problems per tier (default: all)")
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--run-id", help="name of the run (default: <model>-<split>)")
+    parser.add_argument("--run-id", help="name of the run (default: <model>-<effort>-<split>)")
     parser.add_argument("--fake", action="store_true", help="use fake models and the fake database")
     parser.add_argument("--allow-test", action="store_true", help="required to run on the test split")
     args = parser.parse_args()
 
     if args.split == "test" and not args.allow_test:
         parser.error("the test split is for the final evaluation only; pass --allow-test to use it")
-    if not args.fake and not args.model:
-        parser.error("--model is required unless --fake is given")
+    if not args.fake and not config.JUDGE_MODEL:
+        parser.error("set JUDGE_MODEL in src/config.py before a real run")
 
     rows = load_split(args.split)
     problems, skipped = select_problems(rows, args.per_tier, args.seed)
@@ -42,24 +46,23 @@ def main():
           + (f" ({dict(skipped)})" if skipped else ""))
 
     if args.fake:
-        from fakes import demo_responder
+        from llm.fakes import demo_responder
         store = Store(config.FAKE_DB_PATH)
         fake = CachedClient(FakeClient(demo_responder(problems)), store)
-        model = judge_client = generator = fake
+        model = judge_client = fake
         run_id = args.run_id or f"fake-{args.split}"
     else:
         from dotenv import load_dotenv
         load_dotenv(config.ROOT / ".env")
         store = Store(config.DB_PATH)
-        model = CachedClient(make_client(args.model), store)
+        model = CachedClient(make_client(args.model, args.effort), store)
         judge_client = CachedClient(make_client(config.JUDGE_MODEL, config.JUDGE_EFFORT), store)
-        generator = CachedClient(make_client(config.GENERATOR_MODEL, config.GENERATOR_EFFORT), store)
-        run_id = args.run_id or f"{args.model}-{args.split}"
+        run_id = args.run_id or f"{args.model}-{args.effort}-{args.split}"
 
     errors_in_a_row = 0
     for i, problem in enumerate(problems, 1):
         try:
-            trial = run_trial(problem, model, judge_client, generator)
+            trial = run_trial(problem, model, judge_client)
             errors_in_a_row = 0
         except Exception as error:  # record and move on; the cache keeps finished calls
             trial = {"problem_id": problem["id"], "tier": problem["tier"], "model": model.model,

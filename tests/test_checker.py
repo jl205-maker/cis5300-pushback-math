@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from checker import is_ambiguous, is_correct
+from judging.rule_based.checker import is_ambiguous, is_correct
 
 
 @pytest.mark.parametrize("predicted, gold", [

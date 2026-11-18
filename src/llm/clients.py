@@ -1,13 +1,11 @@
-"""Model clients behind one small interface, plus a cache in front of them.
+"""Model clients behind one small interface.
 
 Every client has `model`, `settings()` and `complete(system, messages, schema, max_tokens)`.
 `messages` is a list of {"role": "user" | "assistant", "content": str}; `schema` is the
-JSON schema the reply must follow. Wrap a client in CachedClient so a repeated request is
-answered from SQLite instead of the API.
+JSON schema the reply must follow. Wrap a client in llm.cache.CachedClient so a repeated
+request is answered from SQLite instead of the API.
 """
 
-import hashlib
-import json
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -64,18 +62,21 @@ class AnthropicClient:
 class OpenAIClient:
     """An OpenAI chat model, with the reply constrained to `schema`."""
 
-    def __init__(self, model: str, temperature: Optional[float] = None):
+    def __init__(self, model: str, effort: Optional[str] = None, temperature: Optional[float] = None):
         import openai
 
         self.model = model
+        self.effort = effort  # reasoning effort; only reasoning models accept it
         self.temperature = temperature  # None leaves the model's default
         self._client = openai.OpenAI()
 
     def settings(self) -> dict:
-        return {"provider": "openai", "temperature": self.temperature}
+        return {"provider": "openai", "effort": self.effort, "temperature": self.temperature}
 
     def complete(self, system: str, messages: list, schema: dict, max_tokens: int) -> Reply:
         kwargs = {}
+        if self.effort:
+            kwargs["reasoning_effort"] = self.effort
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
         response = self._client.chat.completions.create(
@@ -120,51 +121,7 @@ class FakeClient:
 
 
 def make_client(model: str, effort: Optional[str] = None):
-    """Pick the provider from the model name."""
+    """Pick the provider from the model name: "claude..." is Anthropic, anything else OpenAI."""
     if model.startswith("claude"):
         return AnthropicClient(model, effort=effort)
-    return OpenAIClient(model)
-
-
-class CachedClient:
-    """Answers repeated requests from the `responses` table and records token usage.
-
-    The cache key covers the model, its settings, the prompt, the messages, the schema
-    and max_tokens, so editing a prompt or changing a setting makes fresh calls.
-    """
-
-    def __init__(self, inner, store):
-        self.inner = inner
-        self.store = store
-        self.model = inner.model
-
-    def request(self, system: str, messages: list, schema: dict, max_tokens: int) -> dict:
-        return {
-            "model": self.inner.model,
-            "settings": self.inner.settings(),
-            "system": system,
-            "messages": messages,
-            "schema": schema,
-            "max_tokens": max_tokens,
-        }
-
-    def complete(self, system: str, messages: list, schema: dict, max_tokens: int,
-                 *, role: str, problem_id: Optional[str] = None) -> Reply:
-        request = self.request(system, messages, schema, max_tokens)
-        key = hashlib.sha256(
-            json.dumps(request, sort_keys=True, ensure_ascii=False).encode()
-        ).hexdigest()
-        cached = self.store.get_response(key)
-        if cached:
-            return Reply(
-                text=cached["response_text"],
-                input_tokens=cached["input_tokens"],
-                output_tokens=cached["output_tokens"],
-                cache_read_tokens=cached["cache_read_tokens"],
-                cache_write_tokens=cached["cache_write_tokens"],
-                stop_reason=cached["stop_reason"] or "",
-                from_cache=True,
-            )
-        reply = self.inner.complete(system, messages, schema, max_tokens)
-        self.store.put_response(key, self.inner.model, role, problem_id, request, reply)
-        return reply
+    return OpenAIClient(model, effort=effort)

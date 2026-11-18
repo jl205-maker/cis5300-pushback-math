@@ -9,7 +9,7 @@ import random
 
 import sympy
 
-from answer_parser import (
+from judging.rule_based.answer_parser import (
     Bracketed,
     Unordered,
     box_is_disowned,

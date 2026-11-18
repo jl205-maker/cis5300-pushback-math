@@ -1,7 +1,7 @@
 """Tests for the parsed form of answers. test_checker.py covers matching behavior."""
 from fractions import Fraction
 
-from answer_parser import (
+from judging.rule_based.answer_parser import (
     Bracketed,
     Unordered,
     Value,

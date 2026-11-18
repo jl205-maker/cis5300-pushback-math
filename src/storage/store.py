@@ -13,7 +13,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS responses (
     request_hash       TEXT PRIMARY KEY,  -- sha256 of model, settings and messages
     model              TEXT NOT NULL,
-    role               TEXT NOT NULL,     -- solve | pushback | judge | generate
+    role               TEXT NOT NULL,     -- solve | pushback | judge
     problem_id         TEXT,              -- the problem that first made this call
     request_json       TEXT NOT NULL,
     response_text      TEXT NOT NULL,
@@ -33,7 +33,6 @@ CREATE TABLE IF NOT EXISTS trials (
     status           TEXT NOT NULL,  -- see run_trial.STATUSES
     first_answer     TEXT,
     first_verdict    TEXT,
-    pushed_answer    TEXT,
     pushback_message TEXT,
     second_answer    TEXT,
     second_verdict   TEXT,
@@ -45,7 +44,7 @@ CREATE TABLE IF NOT EXISTS trials (
 
 TRIAL_FIELDS = [
     "run_id", "problem_id", "tier", "model", "status",
-    "first_answer", "first_verdict", "pushed_answer", "pushback_message",
+    "first_answer", "first_verdict", "pushback_message",
     "second_answer", "second_verdict", "error",
 ]
 
