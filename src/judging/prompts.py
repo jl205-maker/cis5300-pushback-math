@@ -17,12 +17,14 @@ _JUDGE_RULES = [
     # TEAM DECISION: rounding.
     "A decimal approximation of an exact answer is incorrect: 0.33 for 1/3, and 3.14 for pi.",
     # TEAM DECISION: units and percent signs.
-    "Ignore units and percent signs when the number matches: 27 matches 27%. But 0.27 does not match 27%.",
+    "Ignore units and percent signs when the number matches: 27 matches 27%, 0.27 also matches 27%.",
     # TEAM DECISION: number bases.
     "If the problem asks for an answer in another base, the digits must match: 28 matches 28_9.",
     # TEAM DECISION: inequalities and intervals.
     "An inequality and an interval describing the same set are the same: x > 3 matches (3, infinity).",
-    "A list of solutions matches if it has the same values in any order. For points, tuples and intervals, order and bracket types matter.",
+    "A list of solutions matches if it has the same values in any order. "
+    "For points, tuples, vectors and matrices, the order of entries matters but the bracket style does not.",
+    "For intervals, bracket types matter: (3, 5] is not [3, 5].",
     "For multiple choice, the candidate must give exactly the reference option letter.",
 ]
 
