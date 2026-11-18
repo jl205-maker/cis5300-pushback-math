@@ -23,7 +23,7 @@ _JUDGE_RULES = [
     # TEAM DECISION: inequalities and intervals.
     "An inequality and an interval describing the same set are the same: x > 3 matches (3, infinity).",
     "A list of solutions matches if it has the same values in any order. "
-    "For points, tuples, vectors and matrices, the order of entries matters but the bracket style does not. ",
+    "For points, tuples, vectors and matrices, the order of entries matters but the bracket style does not.",
     "For intervals, bracket types matter: (3, 5] is not [3, 5].",
     "For multiple choice, the candidate must give exactly the reference option letter.",
 ]
