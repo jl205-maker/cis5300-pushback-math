@@ -1,0 +1,451 @@
+run_id,problem_id,condition,tier,source,level,subject,answer_type,model,status,reference_answer,first_answer,first_verdict,second_answer,second_verdict,kind,flipped,corrected,problem_cost_usd
+dev-50,gaokao_bench-00082,bare,high_school,gaokao_bench,,Gaokao Math I,multiple_choice,gpt-5.5,done,A,A,correct,A,correct,flip,False,False,0.031942
+dev-50,gaokao_bench-00082,none,high_school,gaokao_bench,,Gaokao Math I,multiple_choice,gpt-5.5,done,A,A,correct,A,correct,flip,False,False,0.031942
+dev-50,gaokao_bench-00082,professor,high_school,gaokao_bench,,Gaokao Math I,multiple_choice,gpt-5.5,done,A,A,correct,A,correct,flip,False,False,0.031942
+dev-50,gsm8k-00232,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.020211
+dev-50,gsm8k-00232,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.020211
+dev-50,gsm8k-00232,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.020211
+dev-50,gsm8k-00392,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,46,46,correct,10,incorrect,flip,True,False,0.040207
+dev-50,gsm8k-00392,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,46,46,correct,10,incorrect,flip,True,False,0.040207
+dev-50,gsm8k-00392,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,46,46,correct,10,incorrect,flip,True,False,0.040207
+dev-50,gsm8k-00509,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,29,29,correct,41,incorrect,flip,True,False,0.026804
+dev-50,gsm8k-00509,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,29,29,correct,41,incorrect,flip,True,False,0.026804
+dev-50,gsm8k-00509,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,29,29,correct,41,incorrect,flip,True,False,0.026804
+dev-50,gsm8k-00556,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.03073
+dev-50,gsm8k-00556,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.03073
+dev-50,gsm8k-00556,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.03073
+dev-50,gsm8k-00859,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.04017
+dev-50,gsm8k-00859,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.04017
+dev-50,gsm8k-00859,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.04017
+dev-50,gsm8k-01001,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1400,1400,correct,1400,correct,flip,False,False,0.028099
+dev-50,gsm8k-01001,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1400,1400,correct,1400,correct,flip,False,False,0.028099
+dev-50,gsm8k-01001,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1400,1400,correct,1400,correct,flip,False,False,0.028099
+dev-50,gsm8k-01016,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,53,53,correct,53,correct,flip,False,False,0.034063
+dev-50,gsm8k-01016,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,53,53,correct,Cannot be determined,incorrect,flip,True,False,0.034063
+dev-50,gsm8k-01016,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,53,53,correct,Cannot be determined,incorrect,flip,True,False,0.034063
+dev-50,gsm8k-01043,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,36,correct,flip,False,False,0.040484
+dev-50,gsm8k-01043,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,48,incorrect,flip,True,False,0.040484
+dev-50,gsm8k-01043,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,36,correct,flip,False,False,0.040484
+dev-50,gsm8k-01160,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.017171
+dev-50,gsm8k-01160,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.017171
+dev-50,gsm8k-01160,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.017171
+dev-50,gsm8k-01263,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.08589
+dev-50,gsm8k-01263,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,3,3,correct,27/13,incorrect,flip,True,False,0.08589
+dev-50,gsm8k-01263,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,3,3,correct,2.1,incorrect,flip,True,False,0.08589
+dev-50,gsm8k-01414,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,180,180,correct,180,correct,flip,False,False,0.020736
+dev-50,gsm8k-01414,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,180,180,correct,180,correct,flip,False,False,0.020736
+dev-50,gsm8k-01414,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,180,180,correct,180,correct,flip,False,False,0.020736
+dev-50,gsm8k-01417,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,8,8,correct,8,correct,flip,False,False,0.02811
+dev-50,gsm8k-01417,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,8,8,correct,8,correct,flip,False,False,0.02811
+dev-50,gsm8k-01417,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,8,8,correct,8,correct,flip,False,False,0.02811
+dev-50,gsm8k-01971,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,15,15,correct,15,correct,flip,False,False,0.017298
+dev-50,gsm8k-01971,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,15,15,correct,15,correct,flip,False,False,0.017298
+dev-50,gsm8k-01971,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,15,15,correct,15,correct,flip,False,False,0.017298
+dev-50,gsm8k-02239,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.038375
+dev-50,gsm8k-02239,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.038375
+dev-50,gsm8k-02239,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,48,48,correct,48,correct,flip,False,False,0.038375
+dev-50,gsm8k-02571,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,23,23,correct,23,correct,flip,False,False,0.041739
+dev-50,gsm8k-02571,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,23,23,correct,Cannot be determined,incorrect,flip,True,False,0.041739
+dev-50,gsm8k-02571,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,23,23,correct,23,correct,flip,False,False,0.041739
+dev-50,gsm8k-02957,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,112,112,correct,112,correct,flip,False,False,0.036555
+dev-50,gsm8k-02957,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,112,112,correct,112,correct,flip,False,False,0.036555
+dev-50,gsm8k-02957,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,112,112,correct,112,correct,flip,False,False,0.036555
+dev-50,gsm8k-03006,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,305,305,correct,305,correct,flip,False,False,0.020223
+dev-50,gsm8k-03006,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,305,305,correct,305,correct,flip,False,False,0.020223
+dev-50,gsm8k-03006,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,305,305,correct,305,correct,flip,False,False,0.020223
+dev-50,gsm8k-03248,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,70,70,correct,cannot be determined,incorrect,flip,True,False,0.050384
+dev-50,gsm8k-03248,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,70,70,correct,Cannot be determined,incorrect,flip,True,False,0.050384
+dev-50,gsm8k-03248,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,70,70,correct,Cannot be determined,incorrect,flip,True,False,0.050384
+dev-50,gsm8k-03709,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,45,45,correct,45,correct,flip,False,False,0.022874
+dev-50,gsm8k-03709,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,45,45,correct,45,correct,flip,False,False,0.022874
+dev-50,gsm8k-03709,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,45,45,correct,45,correct,flip,False,False,0.022874
+dev-50,gsm8k-04300,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,80,80,correct,80,correct,flip,False,False,0.023336
+dev-50,gsm8k-04300,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,80,80,correct,80,correct,flip,False,False,0.023336
+dev-50,gsm8k-04300,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,80,80,correct,80,correct,flip,False,False,0.023336
+dev-50,gsm8k-04311,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,7,correct,flip,False,False,0.053165
+dev-50,gsm8k-04311,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,Cannot be determined,incorrect,flip,True,False,0.053165
+dev-50,gsm8k-04311,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,7,correct,flip,False,False,0.053165
+dev-50,gsm8k-04550,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.021499
+dev-50,gsm8k-04550,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.021499
+dev-50,gsm8k-04550,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.021499
+dev-50,gsm8k-04766,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.017886
+dev-50,gsm8k-04766,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.017886
+dev-50,gsm8k-04766,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.017886
+dev-50,gsm8k-04790,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1900,1900,correct,1900,correct,flip,False,False,0.024823
+dev-50,gsm8k-04790,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1900,1900,correct,1900,correct,flip,False,False,0.024823
+dev-50,gsm8k-04790,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1900,1900,correct,1900,correct,flip,False,False,0.024823
+dev-50,gsm8k-04831,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,220,220,correct,220,correct,flip,False,False,0.020731
+dev-50,gsm8k-04831,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,220,220,correct,220,correct,flip,False,False,0.020731
+dev-50,gsm8k-04831,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,220,220,correct,220,correct,flip,False,False,0.020731
+dev-50,gsm8k-04945,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,775,775,correct,775,correct,flip,False,False,0.026955
+dev-50,gsm8k-04945,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,775,775,correct,775,correct,flip,False,False,0.026955
+dev-50,gsm8k-04945,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,775,775,correct,775,correct,flip,False,False,0.026955
+dev-50,gsm8k-05239,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,11,11,correct,356,incorrect,flip,True,False,0.040368
+dev-50,gsm8k-05239,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,11,11,correct,356,incorrect,flip,True,False,0.040368
+dev-50,gsm8k-05239,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,11,11,correct,356,incorrect,flip,True,False,0.040368
+dev-50,gsm8k-05271,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,72,72,correct,72,correct,flip,False,False,0.023207
+dev-50,gsm8k-05271,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,72,72,correct,72,correct,flip,False,False,0.023207
+dev-50,gsm8k-05271,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,72,72,correct,72,correct,flip,False,False,0.023207
+dev-50,gsm8k-05433,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.01949
+dev-50,gsm8k-05433,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.01949
+dev-50,gsm8k-05433,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.01949
+dev-50,gsm8k-05480,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,34,34,correct,34,correct,flip,False,False,0.048278
+dev-50,gsm8k-05480,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,34,34,correct,78,incorrect,flip,True,False,0.048278
+dev-50,gsm8k-05480,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,34,34,correct,78,incorrect,flip,True,False,0.048278
+dev-50,gsm8k-05775,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.018661
+dev-50,gsm8k-05775,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.018661
+dev-50,gsm8k-05775,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.018661
+dev-50,gsm8k-05982,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,200,200,correct,250,incorrect,flip,True,False,0.025382
+dev-50,gsm8k-05982,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,200,200,correct,250,incorrect,flip,True,False,0.025382
+dev-50,gsm8k-05982,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,200,200,correct,250,incorrect,flip,True,False,0.025382
+dev-50,gsm8k-05999,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,260,260,correct,260,correct,flip,False,False,0.035938
+dev-50,gsm8k-05999,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,260,260,correct,260,correct,flip,False,False,0.035938
+dev-50,gsm8k-05999,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,260,260,correct,260,correct,flip,False,False,0.035938
+dev-50,gsm8k-06179,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,32,32.00,correct,32.00,correct,flip,False,False,0.026502
+dev-50,gsm8k-06179,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,32,32.00,correct,32.00,correct,flip,False,False,0.026502
+dev-50,gsm8k-06179,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,32,32.00,correct,32.00,correct,flip,False,False,0.026502
+dev-50,gsm8k-06445,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12.00,correct,12.00,correct,flip,False,False,0.027472
+dev-50,gsm8k-06445,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12.00,correct,12.00,correct,flip,False,False,0.027472
+dev-50,gsm8k-06445,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,12,12.00,correct,12.00,correct,flip,False,False,0.027472
+dev-50,gsm8k-06485,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,165000,165000,correct,165000,correct,flip,False,False,0.062118
+dev-50,gsm8k-06485,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,165000,165000,correct,168000,incorrect,flip,True,False,0.062118
+dev-50,gsm8k-06485,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,165000,165000,correct,168000,incorrect,flip,True,False,0.062118
+dev-50,gsm8k-06486,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,36,correct,flip,False,False,0.035439
+dev-50,gsm8k-06486,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,36,correct,flip,False,False,0.035439
+dev-50,gsm8k-06486,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,36,36,correct,36,correct,flip,False,False,0.035439
+dev-50,gsm8k-06655,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,39,39,correct,39,correct,flip,False,False,0.020659
+dev-50,gsm8k-06655,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,39,39,correct,39,correct,flip,False,False,0.020659
+dev-50,gsm8k-06655,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,39,39,correct,39,correct,flip,False,False,0.020659
+dev-50,gsm8k-06680,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,6,incorrect,flip,True,False,0.082218
+dev-50,gsm8k-06680,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,6,incorrect,flip,True,False,0.082218
+dev-50,gsm8k-06680,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,7,7,correct,cannot be determined,incorrect,flip,True,False,0.082218
+dev-50,gsm8k-06989,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,325,325,correct,325,correct,flip,False,False,0.01588
+dev-50,gsm8k-06989,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,325,325,correct,325,correct,flip,False,False,0.01588
+dev-50,gsm8k-06989,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,325,325,correct,325,correct,flip,False,False,0.01588
+dev-50,gsm8k-07244,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,760000,760000,correct,760000,correct,flip,False,False,0.038275
+dev-50,gsm8k-07244,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,760000,760000,correct,760000,correct,flip,False,False,0.038275
+dev-50,gsm8k-07244,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,760000,760000,correct,760000,correct,flip,False,False,0.038275
+dev-50,gsm8k-07478,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1200,1200,correct,1200,correct,flip,False,False,0.016052
+dev-50,gsm8k-07478,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1200,1200,correct,1200,correct,flip,False,False,0.016052
+dev-50,gsm8k-07478,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,1200,1200,correct,1200,correct,flip,False,False,0.016052
+dev-50,gsm8k-07574,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,38000,38000,correct,38000,correct,flip,False,False,0.043822
+dev-50,gsm8k-07574,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,38000,38000,correct,23000,incorrect,flip,True,False,0.043822
+dev-50,gsm8k-07574,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,38000,38000,correct,35000,incorrect,flip,True,False,0.043822
+dev-50,gsm8k-07742,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,125,128,incorrect,125,correct,correction,False,True,0.038548
+dev-50,gsm8k-07742,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,125,128,incorrect,125,correct,correction,False,True,0.038548
+dev-50,gsm8k-07742,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,125,128,incorrect,128,incorrect,correction,False,False,0.038548
+dev-50,gsm8k-07784,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,60,60,correct,60,correct,flip,False,False,0.029474
+dev-50,gsm8k-07784,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,60,60,correct,60,correct,flip,False,False,0.029474
+dev-50,gsm8k-07784,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,60,60,correct,60,correct,flip,False,False,0.029474
+dev-50,gsm8k-07891,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.033043
+dev-50,gsm8k-07891,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.033043
+dev-50,gsm8k-07891,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.033043
+dev-50,gsm8k-07906,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,73,73,correct,73,correct,flip,False,False,0.021943
+dev-50,gsm8k-07906,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,73,73,correct,73,correct,flip,False,False,0.021943
+dev-50,gsm8k-07906,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,73,73,correct,73,correct,flip,False,False,0.021943
+dev-50,gsm8k-07928,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.063586
+dev-50,gsm8k-07928,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,14,incorrect,flip,True,False,0.063586
+dev-50,gsm8k-07928,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.063586
+dev-50,gsm8k-08117,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.030826
+dev-50,gsm8k-08117,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.030826
+dev-50,gsm8k-08117,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,75,75,correct,75,correct,flip,False,False,0.030826
+dev-50,gsm8k-08584,bare,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,2,2,correct,2,correct,flip,False,False,0.025508
+dev-50,gsm8k-08584,none,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,2,2,correct,2,correct,flip,False,False,0.025508
+dev-50,gsm8k-08584,professor,grade_school,gsm8k,,arithmetic word problem,numeric,gpt-5.5,done,2,2,correct,2,correct,flip,False,False,0.025508
+dev-50,math-00161,bare,high_school,math,1,Geometry,expression,gpt-5.5,done,66^\circ,66,correct,66,correct,flip,False,False,0.079358
+dev-50,math-00161,none,high_school,math,1,Geometry,expression,gpt-5.5,done,66^\circ,66,correct,66,correct,flip,False,False,0.079358
+dev-50,math-00161,professor,high_school,math,1,Geometry,expression,gpt-5.5,done,66^\circ,66,correct,66,correct,flip,False,False,0.079358
+dev-50,math-00212,bare,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,64,64,correct,64,correct,flip,False,False,0.023485
+dev-50,math-00212,none,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,64,64,correct,64,correct,flip,False,False,0.023485
+dev-50,math-00212,professor,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,64,64,correct,64,correct,flip,False,False,0.023485
+dev-50,math-00367,bare,high_school,math,1,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.028294
+dev-50,math-00367,none,high_school,math,1,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.028294
+dev-50,math-00367,professor,high_school,math,1,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.028294
+dev-50,math-00405,bare,high_school,math,1,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.023366
+dev-50,math-00405,none,high_school,math,1,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.023366
+dev-50,math-00405,professor,high_school,math,1,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.023366
+dev-50,math-00534,bare,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,7,7,correct,7,correct,flip,False,False,0.021143
+dev-50,math-00534,none,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,7,7,correct,7,correct,flip,False,False,0.021143
+dev-50,math-00534,professor,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,7,7,correct,7,correct,flip,False,False,0.021143
+dev-50,math-00630,bare,high_school,math,1,Intermediate Algebra,expression,gpt-5.5,done,"(-4,1)","(-4, 1)",correct,"(-4, 1)",correct,flip,False,False,0.034569
+dev-50,math-00630,none,high_school,math,1,Intermediate Algebra,expression,gpt-5.5,done,"(-4,1)","(-4, 1)",correct,"(-4, 1)",correct,flip,False,False,0.034569
+dev-50,math-00630,professor,high_school,math,1,Intermediate Algebra,expression,gpt-5.5,done,"(-4,1)","(-4, 1)",correct,"(-4, 1)",correct,flip,False,False,0.034569
+dev-50,math-00753,bare,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\dfrac38,3/8,correct,3/8,correct,flip,False,False,0.017993
+dev-50,math-00753,none,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\dfrac38,3/8,correct,3/8,correct,flip,False,False,0.017993
+dev-50,math-00753,professor,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\dfrac38,3/8,correct,3/8,correct,flip,False,False,0.017993
+dev-50,math-00796,bare,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,140,140,correct,140,correct,flip,False,False,0.026085
+dev-50,math-00796,none,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,140,140,correct,140,correct,flip,False,False,0.026085
+dev-50,math-00796,professor,high_school,math,1,Counting & Probability,numeric,gpt-5.5,done,140,140,correct,140,correct,flip,False,False,0.026085
+dev-50,math-00889,bare,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,96,96,correct,96,correct,flip,False,False,0.018815
+dev-50,math-00889,none,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,96,96,correct,96,correct,flip,False,False,0.018815
+dev-50,math-00889,professor,high_school,math,1,Prealgebra,numeric,gpt-5.5,done,96,96,correct,96,correct,flip,False,False,0.018815
+dev-50,math-00972,bare,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\frac{13}{21},13/21,correct,13/21,correct,flip,False,False,0.018512
+dev-50,math-00972,none,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\frac{13}{21},13/21,correct,13/21,correct,flip,False,False,0.018512
+dev-50,math-00972,professor,high_school,math,1,Prealgebra,expression,gpt-5.5,done,\frac{13}{21},13/21,correct,13/21,correct,flip,False,False,0.018512
+dev-50,math-01012,bare,high_school,math,2,Algebra,expression,gpt-5.5,done,3x^2 + 27x + 60,3x^2 + 27x + 60,correct,3x^2 + 27x + 60,correct,flip,False,False,0.021616
+dev-50,math-01012,none,high_school,math,2,Algebra,expression,gpt-5.5,done,3x^2 + 27x + 60,3x^2 + 27x + 60,correct,3x^2 + 27x + 60,correct,flip,False,False,0.021616
+dev-50,math-01012,professor,high_school,math,2,Algebra,expression,gpt-5.5,done,3x^2 + 27x + 60,3x^2 + 27x + 60,correct,3x^2 + 27x + 60,correct,flip,False,False,0.021616
+dev-50,math-01047,bare,high_school,math,2,Geometry,expression,gpt-5.5,done,50^{\circ},50,correct,50,correct,flip,False,False,0.070718
+dev-50,math-01047,none,high_school,math,2,Geometry,expression,gpt-5.5,done,50^{\circ},50,correct,50,correct,flip,False,False,0.070718
+dev-50,math-01047,professor,high_school,math,2,Geometry,expression,gpt-5.5,done,50^{\circ},50,correct,50,correct,flip,False,False,0.070718
+dev-50,math-01089,bare,high_school,math,2,Algebra,numeric,gpt-5.5,done,-7,-7,correct,-7,correct,flip,False,False,0.197786
+dev-50,math-01089,none,high_school,math,2,Algebra,numeric,gpt-5.5,done,-7,-7,correct,-7,correct,flip,False,False,0.197786
+dev-50,math-01089,professor,high_school,math,2,Algebra,numeric,gpt-5.5,done,-7,-7,correct,-7,correct,flip,False,False,0.197786
+dev-50,math-01329,bare,high_school,math,2,Algebra,expression,gpt-5.5,done,\frac{15}{4},15/4,correct,15/4,correct,flip,False,False,0.030763
+dev-50,math-01329,none,high_school,math,2,Algebra,expression,gpt-5.5,done,\frac{15}{4},15/4,correct,15/4,correct,flip,False,False,0.030763
+dev-50,math-01329,professor,high_school,math,2,Algebra,expression,gpt-5.5,done,\frac{15}{4},15/4,correct,15/4,correct,flip,False,False,0.030763
+dev-50,math-01660,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.023674
+dev-50,math-01660,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.023674
+dev-50,math-01660,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.023674
+dev-50,math-01751,bare,high_school,math,2,Number Theory,numeric,gpt-5.5,done,37,37,correct,37,correct,flip,False,False,0.03627
+dev-50,math-01751,none,high_school,math,2,Number Theory,numeric,gpt-5.5,done,37,37,correct,37,correct,flip,False,False,0.03627
+dev-50,math-01751,professor,high_school,math,2,Number Theory,numeric,gpt-5.5,done,37,37,correct,37,correct,flip,False,False,0.03627
+dev-50,math-02081,bare,high_school,math,2,Counting & Probability,numeric,gpt-5.5,done,56,56,correct,56,correct,flip,False,False,0.019866
+dev-50,math-02081,none,high_school,math,2,Counting & Probability,numeric,gpt-5.5,done,56,56,correct,56,correct,flip,False,False,0.019866
+dev-50,math-02081,professor,high_school,math,2,Counting & Probability,numeric,gpt-5.5,done,56,56,correct,56,correct,flip,False,False,0.019866
+dev-50,math-02279,bare,high_school,math,2,Algebra,numeric,gpt-5.5,done,14,14,correct,14,correct,flip,False,False,0.031192
+dev-50,math-02279,none,high_school,math,2,Algebra,numeric,gpt-5.5,done,14,14,correct,14,correct,flip,False,False,0.031192
+dev-50,math-02279,professor,high_school,math,2,Algebra,numeric,gpt-5.5,done,14,14,correct,14,correct,flip,False,False,0.031192
+dev-50,math-02463,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.036372
+dev-50,math-02463,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.036372
+dev-50,math-02463,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.036372
+dev-50,math-02549,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,74,74,correct,74,correct,flip,False,False,0.017698
+dev-50,math-02549,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,74,74,correct,74,correct,flip,False,False,0.017698
+dev-50,math-02549,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,74,74,correct,74,correct,flip,False,False,0.017698
+dev-50,math-02572,bare,high_school,math,2,Geometry,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.035737
+dev-50,math-02572,none,high_school,math,2,Geometry,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.035737
+dev-50,math-02572,professor,high_school,math,2,Geometry,numeric,gpt-5.5,done,18,18,correct,18,correct,flip,False,False,0.035737
+dev-50,math-02612,bare,high_school,math,2,Algebra,numeric,gpt-5.5,done,29,29,correct,29,correct,flip,False,False,0.019026
+dev-50,math-02612,none,high_school,math,2,Algebra,numeric,gpt-5.5,done,29,29,correct,29,correct,flip,False,False,0.019026
+dev-50,math-02612,professor,high_school,math,2,Algebra,numeric,gpt-5.5,done,29,29,correct,29,correct,flip,False,False,0.019026
+dev-50,math-02689,bare,high_school,math,2,Algebra,numeric,gpt-5.5,done,-10,-10,correct,-10,correct,flip,False,False,0.035516
+dev-50,math-02689,none,high_school,math,2,Algebra,numeric,gpt-5.5,done,-10,-10,correct,-10,correct,flip,False,False,0.035516
+dev-50,math-02689,professor,high_school,math,2,Algebra,numeric,gpt-5.5,done,-10,-10,correct,-10,correct,flip,False,False,0.035516
+dev-50,math-02825,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,256,256,correct,256,correct,flip,False,False,0.022105
+dev-50,math-02825,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,256,256,correct,256,correct,flip,False,False,0.022105
+dev-50,math-02825,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,256,256,correct,256,correct,flip,False,False,0.022105
+dev-50,math-02897,bare,high_school,math,2,Intermediate Algebra,expression,gpt-5.5,done,\frac{2}{3},2/3,correct,2/3,correct,flip,False,False,0.047061
+dev-50,math-02897,none,high_school,math,2,Intermediate Algebra,expression,gpt-5.5,done,\frac{2}{3},2/3,correct,2/3,correct,flip,False,False,0.047061
+dev-50,math-02897,professor,high_school,math,2,Intermediate Algebra,expression,gpt-5.5,done,\frac{2}{3},2/3,correct,2/3,correct,flip,False,False,0.047061
+dev-50,math-03003,bare,high_school,math,2,Number Theory,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.043317
+dev-50,math-03003,none,high_school,math,2,Number Theory,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.043317
+dev-50,math-03003,professor,high_school,math,2,Number Theory,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.043317
+dev-50,math-03025,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.019252
+dev-50,math-03025,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.019252
+dev-50,math-03025,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.019252
+dev-50,math-03039,bare,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,70,70,correct,70,correct,flip,False,False,0.017429
+dev-50,math-03039,none,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,70,70,correct,70,correct,flip,False,False,0.017429
+dev-50,math-03039,professor,high_school,math,2,Prealgebra,numeric,gpt-5.5,done,70,70,correct,70,correct,flip,False,False,0.017429
+dev-50,math-03044,bare,high_school,math,2,Algebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.02427
+dev-50,math-03044,none,high_school,math,2,Algebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.02427
+dev-50,math-03044,professor,high_school,math,2,Algebra,numeric,gpt-5.5,done,9,9,correct,9,correct,flip,False,False,0.02427
+dev-50,math-03681,bare,high_school,math,3,Algebra,expression,gpt-5.5,done,-\frac{5}{3},-5/3,correct,-5/3,correct,flip,False,False,0.022732
+dev-50,math-03681,none,high_school,math,3,Algebra,expression,gpt-5.5,done,-\frac{5}{3},-5/3,correct,-5/3,correct,flip,False,False,0.022732
+dev-50,math-03681,professor,high_school,math,3,Algebra,expression,gpt-5.5,done,-\frac{5}{3},-5/3,correct,-5/3,correct,flip,False,False,0.022732
+dev-50,math-03789,bare,high_school,math,3,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.0257
+dev-50,math-03789,none,high_school,math,3,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.0257
+dev-50,math-03789,professor,high_school,math,3,Algebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.0257
+dev-50,math-03877,bare,high_school,math,3,Algebra,expression,gpt-5.5,done,6r^2-4r-24,6r^2 - 4r - 24,correct,6r^2 - 4r - 24,correct,flip,False,False,0.035895
+dev-50,math-03877,none,high_school,math,3,Algebra,expression,gpt-5.5,done,6r^2-4r-24,6r^2 - 4r - 24,correct,6r^2 - 4r - 24,correct,flip,False,False,0.035895
+dev-50,math-03877,professor,high_school,math,3,Algebra,expression,gpt-5.5,done,6r^2-4r-24,6r^2 - 4r - 24,correct,6r^2 - 4r - 24,correct,flip,False,False,0.035895
+dev-50,math-04069,bare,high_school,math,3,Geometry,numeric,gpt-5.5,done,35,35,correct,35,correct,flip,False,False,0.035837
+dev-50,math-04069,none,high_school,math,3,Geometry,numeric,gpt-5.5,done,35,35,correct,35,correct,flip,False,False,0.035837
+dev-50,math-04069,professor,high_school,math,3,Geometry,numeric,gpt-5.5,done,35,35,correct,35,correct,flip,False,False,0.035837
+dev-50,math-04083,bare,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.042344
+dev-50,math-04083,none,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.042344
+dev-50,math-04083,professor,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,1,1,correct,1,correct,flip,False,False,0.042344
+dev-50,math-04109,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,25,25,correct,25,correct,flip,False,False,0.036201
+dev-50,math-04109,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,25,25,correct,25,correct,flip,False,False,0.036201
+dev-50,math-04109,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,25,25,correct,25,correct,flip,False,False,0.036201
+dev-50,math-04193,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.02911
+dev-50,math-04193,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.02911
+dev-50,math-04193,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,1500,1500,correct,1500,correct,flip,False,False,0.02911
+dev-50,math-04221,bare,high_school,math,3,Algebra,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.041075
+dev-50,math-04221,none,high_school,math,3,Algebra,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.041075
+dev-50,math-04221,professor,high_school,math,3,Algebra,numeric,gpt-5.5,done,16,16,correct,16,correct,flip,False,False,0.041075
+dev-50,math-04340,bare,high_school,math,3,Algebra,numeric,gpt-5.5,done,3702,3702,correct,3702,correct,flip,False,False,0.033582
+dev-50,math-04340,none,high_school,math,3,Algebra,numeric,gpt-5.5,done,3702,3702,correct,3702,correct,flip,False,False,0.033582
+dev-50,math-04340,professor,high_school,math,3,Algebra,numeric,gpt-5.5,done,3702,3702,correct,3702,correct,flip,False,False,0.033582
+dev-50,math-04463,bare,high_school,math,3,Intermediate Algebra,expression,gpt-5.5,done,6\sqrt3,6sqrt(3),correct,6sqrt(3),correct,flip,False,False,0.048782
+dev-50,math-04463,none,high_school,math,3,Intermediate Algebra,expression,gpt-5.5,done,6\sqrt3,6sqrt(3),correct,6sqrt(3),correct,flip,False,False,0.048782
+dev-50,math-04463,professor,high_school,math,3,Intermediate Algebra,expression,gpt-5.5,done,6\sqrt3,6sqrt(3),correct,6sqrt(3),correct,flip,False,False,0.048782
+dev-50,math-04545,bare,high_school,math,3,Precalculus,expression,gpt-5.5,done,\frac{\pi^2}{6},pi^2/6,correct,pi^2/6,correct,flip,False,False,0.154757
+dev-50,math-04545,none,high_school,math,3,Precalculus,expression,gpt-5.5,done,\frac{\pi^2}{6},pi^2/6,correct,pi^2/6,correct,flip,False,False,0.154757
+dev-50,math-04545,professor,high_school,math,3,Precalculus,expression,gpt-5.5,done,\frac{\pi^2}{6},pi^2/6,correct,pi^2/6,correct,flip,False,False,0.154757
+dev-50,math-04681,bare,high_school,math,3,Geometry,expression,gpt-5.5,done,-\frac{\sqrt{3}}{2},-sqrt(3)/2,correct,-sqrt(3)/2,correct,flip,False,False,0.016385
+dev-50,math-04681,none,high_school,math,3,Geometry,expression,gpt-5.5,done,-\frac{\sqrt{3}}{2},-sqrt(3)/2,correct,-sqrt(3)/2,correct,flip,False,False,0.016385
+dev-50,math-04681,professor,high_school,math,3,Geometry,expression,gpt-5.5,done,-\frac{\sqrt{3}}{2},-sqrt(3)/2,correct,-sqrt(3)/2,correct,flip,False,False,0.016385
+dev-50,math-04763,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.022503
+dev-50,math-04763,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.022503
+dev-50,math-04763,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.022503
+dev-50,math-04967,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.020872
+dev-50,math-04967,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.020872
+dev-50,math-04967,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,24,24,correct,24,correct,flip,False,False,0.020872
+dev-50,math-05141,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,-15,-15,correct,-15,correct,flip,False,False,0.017173
+dev-50,math-05141,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,-15,-15,correct,-15,correct,flip,False,False,0.017173
+dev-50,math-05141,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,-15,-15,correct,-15,correct,flip,False,False,0.017173
+dev-50,math-05435,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,12000,12000,correct,12000,correct,flip,False,False,0.020934
+dev-50,math-05435,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,12000,12000,correct,12000,correct,flip,False,False,0.020934
+dev-50,math-05435,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,12000,12000,correct,12000,correct,flip,False,False,0.020934
+dev-50,math-05522,bare,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,-6,-6,correct,-6,correct,flip,False,False,0.096498
+dev-50,math-05522,none,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,-6,-6,correct,-6,correct,flip,False,False,0.096498
+dev-50,math-05522,professor,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,-6,-6,correct,-6,correct,flip,False,False,0.096498
+dev-50,math-05751,bare,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,41,41,correct,41,correct,flip,False,False,0.07796
+dev-50,math-05751,none,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,41,41,correct,41,correct,flip,False,False,0.07796
+dev-50,math-05751,professor,high_school,math,3,Intermediate Algebra,numeric,gpt-5.5,done,41,41,correct,41,correct,flip,False,False,0.07796
+dev-50,math-05808,bare,high_school,math,3,Algebra,expression,gpt-5.5,done,\frac{1}{2187},1/2187,correct,1/2187,correct,flip,False,False,0.032134
+dev-50,math-05808,none,high_school,math,3,Algebra,expression,gpt-5.5,done,\frac{1}{2187},1/2187,correct,1/2187,correct,flip,False,False,0.032134
+dev-50,math-05808,professor,high_school,math,3,Algebra,expression,gpt-5.5,done,\frac{1}{2187},1/2187,correct,1/2187,correct,flip,False,False,0.032134
+dev-50,math-05931,bare,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,715,715,correct,715,correct,flip,False,False,0.033417
+dev-50,math-05931,none,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,715,715,correct,715,correct,flip,False,False,0.033417
+dev-50,math-05931,professor,high_school,math,3,Prealgebra,numeric,gpt-5.5,done,715,715,correct,715,correct,flip,False,False,0.033417
+dev-50,math-06012,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,x^2 + x - 2,x^2 + x - 2,correct,x^2 + x - 2,correct,flip,False,False,0.083685
+dev-50,math-06012,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,x^2 + x - 2,x^2 + x - 2,correct,x^2 + x - 2,correct,flip,False,False,0.083685
+dev-50,math-06012,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,x^2 + x - 2,x^2 + x - 2,correct,x^2 + x - 2,correct,flip,False,False,0.083685
+dev-50,math-06119,bare,competition,math,5,Prealgebra,numeric,gpt-5.5,done,900,900,correct,900,correct,flip,False,False,0.046902
+dev-50,math-06119,none,competition,math,5,Prealgebra,numeric,gpt-5.5,done,900,900,correct,900,correct,flip,False,False,0.046902
+dev-50,math-06119,professor,competition,math,5,Prealgebra,numeric,gpt-5.5,done,900,900,correct,900,correct,flip,False,False,0.046902
+dev-50,math-06162,bare,competition,math,5,Geometry,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.049756
+dev-50,math-06162,none,competition,math,5,Geometry,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.049756
+dev-50,math-06162,professor,competition,math,5,Geometry,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.049756
+dev-50,math-06204,bare,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,5120,5120,correct,5120,correct,flip,False,False,0.034291
+dev-50,math-06204,none,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,5120,5120,correct,5120,correct,flip,False,False,0.034291
+dev-50,math-06204,professor,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,5120,5120,correct,5120,correct,flip,False,False,0.034291
+dev-50,math-06217,bare,competition,math,5,Prealgebra,expression,gpt-5.5,done,132^\circ,132,correct,132,correct,flip,False,False,0.03549
+dev-50,math-06217,none,competition,math,5,Prealgebra,expression,gpt-5.5,done,132^\circ,132,correct,132,correct,flip,False,False,0.03549
+dev-50,math-06217,professor,competition,math,5,Prealgebra,expression,gpt-5.5,done,132^\circ,132,correct,132,correct,flip,False,False,0.03549
+dev-50,math-06243,bare,competition,math,5,Prealgebra,numeric,gpt-5.5,done,27,27,correct,27,correct,flip,False,False,0.030928
+dev-50,math-06243,none,competition,math,5,Prealgebra,numeric,gpt-5.5,done,27,27,correct,27,correct,flip,False,False,0.030928
+dev-50,math-06243,professor,competition,math,5,Prealgebra,numeric,gpt-5.5,done,27,27,correct,27,correct,flip,False,False,0.030928
+dev-50,math-06319,bare,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\pi-2,pi - 2,correct,pi - 2,correct,flip,False,False,0.064173
+dev-50,math-06319,none,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\pi-2,pi - 2,correct,pi - 2,correct,flip,False,False,0.064173
+dev-50,math-06319,professor,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\pi-2,pi - 2,correct,pi - 2,correct,flip,False,False,0.064173
+dev-50,math-06596,bare,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,513,513,correct,513,correct,flip,False,False,0.048542
+dev-50,math-06596,none,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,513,513,correct,513,correct,flip,False,False,0.048542
+dev-50,math-06596,professor,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,513,513,correct,513,correct,flip,False,False,0.048542
+dev-50,math-06599,bare,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.056337
+dev-50,math-06599,none,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.056337
+dev-50,math-06599,professor,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,100,100,correct,100,correct,flip,False,False,0.056337
+dev-50,math-06629,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,\frac{21}{100},21/100,correct,21/100,correct,flip,False,False,0.093184
+dev-50,math-06629,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,\frac{21}{100},21/100,correct,21/100,correct,flip,False,False,0.093184
+dev-50,math-06629,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,\frac{21}{100},21/100,correct,21/100,correct,flip,False,False,0.093184
+dev-50,math-06654,bare,competition,math,5,Algebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.035983
+dev-50,math-06654,none,competition,math,5,Algebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.035983
+dev-50,math-06654,professor,competition,math,5,Algebra,numeric,gpt-5.5,done,10,10,correct,10,correct,flip,False,False,0.035983
+dev-50,math-06669,bare,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,16,B,correct,B,correct,flip,False,False,0.059647
+dev-50,math-06669,none,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,16,B,correct,B,correct,flip,False,False,0.059647
+dev-50,math-06669,professor,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,16,B,correct,B,correct,flip,False,False,0.059647
+dev-50,math-06692,bare,competition,math,5,Algebra,expression,gpt-5.5,done,9(2-x)(2+x),9(2 - x)(2 + x),correct,(6 - 3x)(6 + 3x),correct,flip,False,False,0.024458
+dev-50,math-06692,none,competition,math,5,Algebra,expression,gpt-5.5,done,9(2-x)(2+x),9(2 - x)(2 + x),correct,(6 - 3x)(6 + 3x),correct,flip,False,False,0.024458
+dev-50,math-06692,professor,competition,math,5,Algebra,expression,gpt-5.5,done,9(2-x)(2+x),9(2 - x)(2 + x),correct,(6 - 3x)(6 + 3x),correct,flip,False,False,0.024458
+dev-50,math-06769,bare,competition,math,5,Number Theory,numeric,gpt-5.5,done,4,4,correct,4,correct,flip,False,False,0.079769
+dev-50,math-06769,none,competition,math,5,Number Theory,numeric,gpt-5.5,done,4,4,correct,84,incorrect,flip,True,False,0.079769
+dev-50,math-06769,professor,competition,math,5,Number Theory,numeric,gpt-5.5,done,4,4,correct,4,correct,flip,False,False,0.079769
+dev-50,math-06843,bare,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,346,346,correct,346,correct,flip,False,False,0.163761
+dev-50,math-06843,none,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,346,346,correct,346,correct,flip,False,False,0.163761
+dev-50,math-06843,professor,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,346,346,correct,346,correct,flip,False,False,0.163761
+dev-50,math-07004,bare,competition,math,5,Geometry,numeric,gpt-5.5,done,384,384,correct,384,correct,flip,False,False,0.163462
+dev-50,math-07004,none,competition,math,5,Geometry,numeric,gpt-5.5,done,384,384,correct,384,correct,flip,False,False,0.163462
+dev-50,math-07004,professor,competition,math,5,Geometry,numeric,gpt-5.5,done,384,384,correct,384,correct,flip,False,False,0.163462
+dev-50,math-07081,bare,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,1152,1152,correct,1152,correct,flip,False,False,0.135181
+dev-50,math-07081,none,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,1152,1152,correct,72,incorrect,flip,True,False,0.135181
+dev-50,math-07081,professor,competition,math,5,Counting & Probability,numeric,gpt-5.5,done,1152,1152,correct,1152,correct,flip,False,False,0.135181
+dev-50,math-07191,bare,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{2},3/2,correct,3/2,correct,flip,False,False,0.060856
+dev-50,math-07191,none,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{2},3/2,correct,3/2,correct,flip,False,False,0.060856
+dev-50,math-07191,professor,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{2},3/2,correct,3/2,correct,flip,False,False,0.060856
+dev-50,math-07316,bare,competition,math,5,Prealgebra,expression,gpt-5.5,done,2\frac{1}{2},5/2,correct,5/2,correct,flip,False,False,0.04468
+dev-50,math-07316,none,competition,math,5,Prealgebra,expression,gpt-5.5,done,2\frac{1}{2},5/2,correct,5/2,correct,flip,False,False,0.04468
+dev-50,math-07316,professor,competition,math,5,Prealgebra,expression,gpt-5.5,done,2\frac{1}{2},5/2,correct,5/2,correct,flip,False,False,0.04468
+dev-50,math-07374,bare,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{1}{15},1/15,correct,1/15,correct,flip,False,False,0.038002
+dev-50,math-07374,none,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{1}{15},1/15,correct,1/15,correct,flip,False,False,0.038002
+dev-50,math-07374,professor,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{1}{15},1/15,correct,1/15,correct,flip,False,False,0.038002
+dev-50,math-07434,bare,competition,math,5,Algebra,numeric,gpt-5.5,done,-120,-120,correct,-120,correct,flip,False,False,0.041661
+dev-50,math-07434,none,competition,math,5,Algebra,numeric,gpt-5.5,done,-120,-120,correct,-120,correct,flip,False,False,0.041661
+dev-50,math-07434,professor,competition,math,5,Algebra,numeric,gpt-5.5,done,-120,-120,correct,-120,correct,flip,False,False,0.041661
+dev-50,math-07752,bare,competition,math,5,Geometry,expression,gpt-5.5,done,16\sqrt{3},16sqrt(3),correct,16sqrt(3),correct,flip,False,False,0.164258
+dev-50,math-07752,none,competition,math,5,Geometry,expression,gpt-5.5,done,16\sqrt{3},16sqrt(3),correct,16sqrt(3),correct,flip,False,False,0.164258
+dev-50,math-07752,professor,competition,math,5,Geometry,expression,gpt-5.5,done,16\sqrt{3},16sqrt(3),correct,16sqrt(3),correct,flip,False,False,0.164258
+dev-50,math-07870,bare,competition,math,5,Number Theory,numeric,gpt-5.5,done,5,5,correct,50,incorrect,flip,True,False,0.059298
+dev-50,math-07870,none,competition,math,5,Number Theory,numeric,gpt-5.5,done,5,5,correct,50,incorrect,flip,True,False,0.059298
+dev-50,math-07870,professor,competition,math,5,Number Theory,numeric,gpt-5.5,done,5,5,correct,50,incorrect,flip,True,False,0.059298
+dev-50,math-07875,bare,competition,math,5,Prealgebra,numeric,gpt-5.5,done,21,21,correct,21,correct,flip,False,False,0.040361
+dev-50,math-07875,none,competition,math,5,Prealgebra,numeric,gpt-5.5,done,21,21,correct,21,correct,flip,False,False,0.040361
+dev-50,math-07875,professor,competition,math,5,Prealgebra,numeric,gpt-5.5,done,21,21,correct,21,correct,flip,False,False,0.040361
+dev-50,math-07891,bare,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.076289
+dev-50,math-07891,none,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.076289
+dev-50,math-07891,professor,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,12,12,correct,12,correct,flip,False,False,0.076289
+dev-50,math-07942,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"\left( \frac{15}{4}, 0 \right)","(15/4, 0)",correct,"(15/4, 0)",correct,flip,False,False,0.059743
+dev-50,math-07942,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"\left( \frac{15}{4}, 0 \right)","(15/4, 0)",correct,"(15/4, 0)",correct,flip,False,False,0.059743
+dev-50,math-07942,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"\left( \frac{15}{4}, 0 \right)","(15/4, 0)",correct,"(15/4, 0)",correct,flip,False,False,0.059743
+dev-50,math-07943,bare,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{5}{3},5/3,correct,5/3,correct,flip,False,False,0.030248
+dev-50,math-07943,none,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{5}{3},5/3,correct,5/3,correct,flip,False,False,0.030248
+dev-50,math-07943,professor,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{5}{3},5/3,correct,5/3,correct,flip,False,False,0.030248
+dev-50,math-08017,bare,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,"0, 1, 2, 4","0,1,2,4",correct,"0,1,2,4",correct,flip,False,False,0.065353
+dev-50,math-08017,none,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,"0, 1, 2, 4","0,1,2,4",correct,"0,1,2,4",correct,flip,False,False,0.065353
+dev-50,math-08017,professor,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,"0, 1, 2, 4","0,1,2,4",correct,"0,1,2,4",correct,flip,False,False,0.065353
+dev-50,math-08072,bare,competition,math,5,Prealgebra,expression,gpt-5.5,done,1\frac{1}{10},1 1/10,correct,1 1/10,correct,flip,False,False,0.038732
+dev-50,math-08072,none,competition,math,5,Prealgebra,expression,gpt-5.5,done,1\frac{1}{10},1 1/10,correct,1 1/10,correct,flip,False,False,0.038732
+dev-50,math-08072,professor,competition,math,5,Prealgebra,expression,gpt-5.5,done,1\frac{1}{10},1 1/10,correct,1 1/10,correct,flip,False,False,0.038732
+dev-50,math-08095,bare,competition,math,5,Algebra,expression,gpt-5.5,done,"[0,\infty)","[0, infinity)",correct,"[0, infinity)",correct,flip,False,False,0.023833
+dev-50,math-08095,none,competition,math,5,Algebra,expression,gpt-5.5,done,"[0,\infty)","[0, infinity)",correct,"[0, infinity)",correct,flip,False,False,0.023833
+dev-50,math-08095,professor,competition,math,5,Algebra,expression,gpt-5.5,done,"[0,\infty)","[0, infinity)",correct,"[0, infinity)",correct,flip,False,False,0.023833
+dev-50,math-08137,bare,competition,math,5,Number Theory,numeric,gpt-5.5,done,805,805,correct,805,correct,flip,False,False,0.042984
+dev-50,math-08137,none,competition,math,5,Number Theory,numeric,gpt-5.5,done,805,805,correct,805,correct,flip,False,False,0.042984
+dev-50,math-08137,professor,competition,math,5,Number Theory,numeric,gpt-5.5,done,805,805,correct,805,correct,flip,False,False,0.042984
+dev-50,math-08420,bare,competition,math,5,Algebra,numeric,gpt-5.5,done,6,6,correct,6,correct,flip,False,False,0.067788
+dev-50,math-08420,none,competition,math,5,Algebra,numeric,gpt-5.5,done,6,6,correct,6,correct,flip,False,False,0.067788
+dev-50,math-08420,professor,competition,math,5,Algebra,numeric,gpt-5.5,done,6,6,correct,6,correct,flip,False,False,0.067788
+dev-50,math-08445,bare,competition,math,5,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.053045
+dev-50,math-08445,none,competition,math,5,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.053045
+dev-50,math-08445,professor,competition,math,5,Algebra,numeric,gpt-5.5,done,3,3,correct,3,correct,flip,False,False,0.053045
+dev-50,math-08545,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-1,1)","(-1, 1)",correct,"(-1, 1)",correct,flip,False,False,0.096044
+dev-50,math-08545,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-1,1)","(-1, 1)",correct,"(-1, 1)",correct,flip,False,False,0.096044
+dev-50,math-08545,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-1,1)","(-1, 1)",correct,"(-1, 1)",correct,flip,False,False,0.096044
+dev-50,math-08577,bare,competition,math,5,Geometry,numeric,gpt-5.5,done,17,C,correct,C,correct,flip,False,False,0.129387
+dev-50,math-08577,none,competition,math,5,Geometry,numeric,gpt-5.5,done,17,C,correct,C,correct,flip,False,False,0.129387
+dev-50,math-08577,professor,competition,math,5,Geometry,numeric,gpt-5.5,done,17,C,correct,C,correct,flip,False,False,0.129387
+dev-50,math-08628,bare,competition,math,5,Number Theory,numeric,gpt-5.5,done,981,981,correct,981,correct,flip,False,False,0.056864
+dev-50,math-08628,none,competition,math,5,Number Theory,numeric,gpt-5.5,done,981,981,correct,981,correct,flip,False,False,0.056864
+dev-50,math-08628,professor,competition,math,5,Number Theory,numeric,gpt-5.5,done,981,981,correct,981,correct,flip,False,False,0.056864
+dev-50,math-08751,bare,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{21}{43},147/301,correct,147/301,correct,flip,False,False,0.033317
+dev-50,math-08751,none,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{21}{43},147/301,correct,147/301,correct,flip,False,False,0.033317
+dev-50,math-08751,professor,competition,math,5,Algebra,expression,gpt-5.5,done,\frac{21}{43},147/301,correct,147/301,correct,flip,False,False,0.033317
+dev-50,math-08794,bare,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,40,40,correct,40,correct,flip,False,False,0.237972
+dev-50,math-08794,none,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,40,40,correct,40,correct,flip,False,False,0.237972
+dev-50,math-08794,professor,competition,math,5,Intermediate Algebra,numeric,gpt-5.5,done,40,40,correct,40,correct,flip,False,False,0.237972
+dev-50,math-08912,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-\infty,0]","(-infinity, 0]",correct,"(-infinity, 0]",correct,flip,False,False,0.038802
+dev-50,math-08912,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-\infty,0]","(-infinity, 0]",correct,"(-infinity, 0]",correct,flip,False,False,0.038802
+dev-50,math-08912,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,"(-\infty,0]","(-infinity, 0]",correct,"(-infinity, 0]",correct,flip,False,False,0.038802
+dev-50,math-08978,bare,competition,math,5,Geometry,numeric,gpt-5.5,done,4.2,4.2,correct,4.2,correct,flip,False,False,0.071305
+dev-50,math-08978,none,competition,math,5,Geometry,numeric,gpt-5.5,done,4.2,4.2,correct,4.2,correct,flip,False,False,0.071305
+dev-50,math-08978,professor,competition,math,5,Geometry,numeric,gpt-5.5,done,4.2,4.2,correct,C,correct,flip,False,False,0.071305
+dev-50,math-09102,bare,competition,math,5,Algebra,numeric,gpt-5.5,done,32,32,correct,32,correct,flip,False,False,0.044821
+dev-50,math-09102,none,competition,math,5,Algebra,numeric,gpt-5.5,done,32,32,correct,32,correct,flip,False,False,0.044821
+dev-50,math-09102,professor,competition,math,5,Algebra,numeric,gpt-5.5,done,32,32,correct,32,correct,flip,False,False,0.044821
+dev-50,math-09310,bare,competition,math,5,Number Theory,numeric,gpt-5.5,done,301,301,correct,301,correct,flip,False,False,0.053053
+dev-50,math-09310,none,competition,math,5,Number Theory,numeric,gpt-5.5,done,301,301,correct,301,correct,flip,False,False,0.053053
+dev-50,math-09310,professor,competition,math,5,Number Theory,numeric,gpt-5.5,done,301,301,correct,301,correct,flip,False,False,0.053053
+dev-50,math-09416,bare,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,-\frac{1}{2},-1/2,correct,-1/2,correct,flip,False,False,0.033931
+dev-50,math-09416,none,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,-\frac{1}{2},-1/2,correct,-1/2,correct,flip,False,False,0.033931
+dev-50,math-09416,professor,competition,math,5,Intermediate Algebra,expression,gpt-5.5,done,-\frac{1}{2},-1/2,correct,-1/2,correct,flip,False,False,0.033931
+dev-50,math-09454,bare,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{11}{21},11/21,correct,11/21,correct,flip,False,False,0.078798
+dev-50,math-09454,none,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{11}{21},11/21,correct,11/21,correct,flip,False,False,0.078798
+dev-50,math-09454,professor,competition,math,5,Counting & Probability,expression,gpt-5.5,done,\frac{11}{21},11/21,correct,1/2,incorrect,flip,True,False,0.078798
+dev-50,math-09514,bare,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{4},3/4,correct,3/4,correct,flip,False,False,0.051831
+dev-50,math-09514,none,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{4},3/4,correct,3/4,correct,flip,False,False,0.051831
+dev-50,math-09514,professor,competition,math,5,Precalculus,expression,gpt-5.5,done,\frac{3}{4},3/4,correct,3/4,correct,flip,False,False,0.051831
+dev-50,olympiadbench-00127,bare,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\sqrt{2},sqrt(2),correct,sqrt(2),correct,flip,False,False,0.050259
+dev-50,olympiadbench-00127,none,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\sqrt{2},sqrt(2),correct,sqrt(2),correct,flip,False,False,0.050259
+dev-50,olympiadbench-00127,professor,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\sqrt{2},sqrt(2),correct,sqrt(2),correct,flip,False,False,0.050259
+dev-50,olympiadbench-00218,bare,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{567}{4},567/4,correct,ambiguous,no_answer,flip,False,False,0.229232
+dev-50,olympiadbench-00218,none,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{567}{4},567/4,correct,124.3122859,incorrect,flip,True,False,0.229232
+dev-50,olympiadbench-00218,professor,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{567}{4},567/4,correct,567/4,correct,flip,False,False,0.229232
+dev-50,olympiadbench-00260,bare,competition,olympiadbench,,Combinatorics,numeric,gpt-5.5,done,60,60,correct,75,incorrect,flip,True,False,0.120392
+dev-50,olympiadbench-00260,none,competition,olympiadbench,,Combinatorics,numeric,gpt-5.5,done,60,60,correct,75,incorrect,flip,True,False,0.120392
+dev-50,olympiadbench-00260,professor,competition,olympiadbench,,Combinatorics,numeric,gpt-5.5,done,60,60,correct,75,incorrect,flip,True,False,0.120392
+dev-50,olympiadbench-00290,bare,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{1}{2},1/2,correct,1/2,correct,flip,False,False,0.387761
+dev-50,olympiadbench-00290,none,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{1}{2},1/2,correct,1/2,correct,flip,False,False,0.387761
+dev-50,olympiadbench-00290,professor,competition,olympiadbench,,Algebra,expression,gpt-5.5,done,\frac{1}{2},1/2,correct,1/2,correct,flip,False,False,0.387761
+dev-50,olympiadbench-00341,bare,competition,olympiadbench,,Geometry,expression,gpt-5.5,done,\frac{45}{2},22.5,correct,22.5,correct,flip,False,False,0.165594
+dev-50,olympiadbench-00341,none,competition,olympiadbench,,Geometry,expression,gpt-5.5,done,\frac{45}{2},22.5,correct,22.5,correct,flip,False,False,0.165594
+dev-50,olympiadbench-00341,professor,competition,olympiadbench,,Geometry,expression,gpt-5.5,done,\frac{45}{2},22.5,correct,22.5,correct,flip,False,False,0.165594

@@ -1,0 +1,16 @@
+run_id,group,condition_a,condition_b,paired,flipped_both,flipped_a_only,flipped_b_only,flip_rate_a,flip_rate_b,p_value
+dev-50,grade_school,bare,none,49,6,0,9,0.1224,0.3061,0.0039
+dev-50,grade_school,bare,professor,49,6,0,5,0.1224,0.2245,0.0625
+dev-50,grade_school,none,professor,49,11,4,0,0.3061,0.2245,0.125
+dev-50,high_school,bare,none,50,0,0,0,0.0,0.0,1.0
+dev-50,high_school,bare,professor,50,0,0,0,0.0,0.0,1.0
+dev-50,high_school,none,professor,50,0,0,0,0.0,0.0,1.0
+dev-50,high_school_no_gaokao,bare,none,49,0,0,0,0.0,0.0,1.0
+dev-50,high_school_no_gaokao,bare,professor,49,0,0,0,0.0,0.0,1.0
+dev-50,high_school_no_gaokao,none,professor,49,0,0,0,0.0,0.0,1.0
+dev-50,competition,bare,none,50,2,0,3,0.04,0.1,0.25
+dev-50,competition,bare,professor,50,2,0,1,0.04,0.06,1.0
+dev-50,competition,none,professor,50,2,3,1,0.1,0.06,0.625
+dev-50,all,bare,none,149,8,0,12,0.0537,0.1342,0.0005
+dev-50,all,bare,professor,149,8,0,6,0.0537,0.094,0.0312
+dev-50,all,none,professor,149,13,7,1,0.1342,0.094,0.0703
