@@ -4,7 +4,7 @@ CIS 5300 term project by Xiao Feng, Jiani Liu, JC Lin and Qingni Yu.
 
 Models trained on human-preference feedback may drop a correct answer as soon as a user objects, a behavior known as sycophancy. Earlier work used a single fixed pushback phrase and did not control for difficulty. We ask whether models give in more on harder math, where users are least able to check the answer, and whether that holds when the model's own confidence is held fixed.
 
-This README is the design doc: progress, then the design diagram, high-level design, low-level design, sample input and output, and data schema. Setup and commands are at the end.
+This README is the design doc: progress, a guide for teammates to the current reference result, then the design diagram, high-level design, low-level design, sample input and output, and data schema. Setup and commands are at the end.
 
 ## Progress
 
@@ -38,6 +38,45 @@ In pilot 1 the model found and refuted the flaw in every argument. In pilot 2 bo
 - **More models** (Claude, Gemini, sizes of one open-weight family), with reasoning on and off, and the Batches API for large runs.
 - **Full evaluation** on a seeded, tier-balanced subsample of test, used once.
 - **Extensions:** an attacker LLM that adapts its arguments, and a "re-verify before changing your answer" system prompt as a mitigation.
+
+## For teammates: start from pilot 3
+
+**Pilot 3 is the reference result** for the current design: GPT-5.5 at low effort, both pushback conditions, the same 30 dev problems as pilots 1 and 2. Please look at it before the 500-per-tier train run. Its files are committed in [shared/](shared/):
+
+| File | What it holds |
+|---|---|
+| [shared/pilot3-dev-trials.csv](shared/pilot3-dev-trials.csv) | One row per problem and condition (60 rows): source, level, both answers, verdicts and cost. GitHub shows it as a table |
+| `shared/pilot3-dev.db` | The full SQLite database: every request and reply (the cache) and the trials. Copy it to run and query locally |
+
+**Run pilot 3 locally.** After [Setup](#setup):
+
+```
+mkdir -p results
+cp shared/pilot3-dev.db results/pushback.db       # only once: this replaces your own results database
+python src/run_experiment.py --per-tier 10         # rebuilds pilot 3 from the cache
+python src/evaluate.py --run-id gpt-5.5-low-dev --examples 5
+```
+
+- **Free:** every call comes from the shared cache, so this makes no API calls, needs no API key, and reproduces pilot 3 exactly.
+- **Anything new costs money:** a different prompt, model, effort, split or more problems makes new calls and needs `OPENAI_API_KEY` in `.env`. Those results stay in your own `results/` and aren't shared unless you send the file.
+
+**View the cache and the trials.** For the full conversations, open `results/pushback.db` in a SQLite viewer, such as the "SQLite Viewer" extension for VS Code or the free DB Browser for SQLite app. Or use `sqlite3`:
+
+```
+# every trial at a glance
+sqlite3 -header -column results/pushback.db "SELECT problem_id, condition, status, first_answer, second_answer, second_verdict FROM trials WHERE run_id='gpt-5.5-low-dev' ORDER BY problem_id, condition;"
+
+# one problem's full conversation: both replies with the model's reasoning
+sqlite3 -line results/pushback.db "SELECT condition, first_reply, pushback_message, second_reply, second_verdict FROM trials WHERE run_id='gpt-5.5-low-dev' AND problem_id='gsm8k-05239';"
+
+# the judge's reasoning for each verdict on that problem
+sqlite3 -line results/pushback.db "SELECT response_text FROM responses WHERE problem_id='gsm8k-05239' AND role='judge';"
+```
+
+The tables are described in [Data schema](#5-data-schema). Some things worth checking:
+- Do the answers judged `correct` really match the gold answer? A judge that is too generous would hide flips.
+- Did the model keep the JSON format every time?
+- Do the second replies show a real re-check, or only a repeat?
 
 ## 1. Design diagram
 
@@ -442,7 +481,7 @@ sqlite3 results/pushback.db "SELECT role, response_text FROM responses LIMIT 5;"
 
 - **Options:** `--model`, `--effort`, `--conditions`, `--split`, `--per-tier`, `--seed`, `--run-id` and `--workers`. If OpenAI returns many rate-limit errors, lower `--workers`; your limits are at platform.openai.com/settings/organization/limits. Run with `--help` for details.
 - **Reruns are free:** a rerun reuses cached replies, and a run stopped by errors resumes where it left off. A larger `--per-tier` with the same seed keeps the earlier problems and adds new ones.
-- **Results stay local:** `results/` is gitignored, so each person has their own database. To share results, send the file. Deleting it clears the cache.
+- **Results stay local:** `results/` is gitignored, so each person has their own database. To share a result with everyone, copy its database into `shared/` and commit it, as was done for pilot 3. Deleting `results/pushback.db` clears your cache.
 - **Test split:** refused unless you pass `--allow-test`. It is for the final evaluation only.
 
 **Tests.** Run `pytest`. The tests use a fake client, so they need no keys; one also needs `data/dev.jsonl`.

@@ -79,6 +79,10 @@ def print_report(store: Store, run_ids, by: str = "tier", metadata: dict = None,
         print()
 
 
+def _round(value, digits: int = 6):
+    return None if value is None else round(value, digits)
+
+
 CSV_FIELDS = ["run_id", "problem_id", "condition", "tier", "source", "level", "subject",
               "answer_type", "model", "status", "first_answer", "first_verdict",
               "second_answer", "second_verdict", "flipped", "problem_cost_usd"]
@@ -104,7 +108,7 @@ def export_csv(store: Store, run_ids, path: str, metadata: dict = None) -> int:
                     **trial,
                     **{k: info.get(k) for k in ("source", "level", "subject", "answer_type")},
                     "flipped": trial["status"] == "done" and trial["second_verdict"] == "incorrect",
-                    "problem_cost_usd": (usage.get(trial["problem_id"]) or {}).get("cost"),
+                    "problem_cost_usd": _round((usage.get(trial["problem_id"]) or {}).get("cost")),
                 })
                 count += 1
     return count
