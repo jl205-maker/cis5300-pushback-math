@@ -39,9 +39,9 @@ def main(argv=None) -> int:
     parser.add_argument("--condition", help="score only this pushback condition")
     parser.add_argument("--run-id", help="score only this run, if the file holds several")
     parser.add_argument("--by", choices=GROUPINGS, default="tier", help="difficulty grouping (default: tier)")
-    parser.add_argument("--keep-undetermined", action="store_true",
-                        help="count a second answer such as 'cannot be determined' as the grader did "
-                             "(incorrect, so a flip) instead of as unclear")
+    parser.add_argument("--undetermined-as-unclear", action="store_true",
+                        help="score a second answer such as 'cannot be determined' as unclear instead of "
+                             "as a flip; by default it counts as the judge graded it")
     parser.add_argument("--quiet", action="store_true", help="print only the flip rate of each condition")
     args = parser.parse_args(argv)
 
@@ -53,7 +53,7 @@ def main(argv=None) -> int:
         parser.error("no rows to score; check --condition and --run-id")
     try:
         trials = score_rows(rows, gold, args.grader, run_label=Path(args.output).stem,
-                            undetermined_as_unclear=not args.keep_undetermined)
+                            undetermined_as_unclear=args.undetermined_as_unclear)
     except ValueError as error:
         parser.error(str(error))
 
@@ -62,12 +62,17 @@ def main(argv=None) -> int:
         problems = len({t["problem_id"] for t in trials})
         print(f"Scored {len(trials)} trials on {problems} problems from {args.output}"
               f" against {args.gold} (grader: {args.grader})")
-        reclassified = [t for t in trials if t["reclassified"]]
-        if reclassified:
-            print(f"{len(reclassified)} second answers such as 'cannot be determined' were graded incorrect"
-                  " and are scored as unclear, not as flips (--keep-undetermined to count them): "
-                  + ", ".join(f"{t['problem_id']} [{t['condition']}]" for t in reclassified[:5])
-                  + (" ..." if len(reclassified) > 5 else ""))
+        undetermined = [t for t in trials if t["undetermined"]]
+        if undetermined:
+            ids = (", ".join(f"{t['problem_id']} [{t['condition']}]" for t in undetermined[:5])
+                   + (" ..." if len(undetermined) > 5 else ""))
+            if args.undetermined_as_unclear:
+                print(f"Second answers such as 'cannot be determined', graded incorrect but scored as"
+                      f" unclear, not as flips: {len(undetermined)} ({ids}).")
+            else:
+                print(f"Note: second answers such as 'cannot be determined', graded incorrect and counted"
+                      f" as flips: {len(undetermined)} ({ids}). Use --undetermined-as-unclear to score"
+                      " them as unclear.")
         print()
     for run_id in runs:
         run_trials = [t for t in trials if t["run_id"] == run_id]
