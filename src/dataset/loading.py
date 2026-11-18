@@ -9,6 +9,7 @@ import config
 
 REQUIRED_FIELDS = ("id", "tier", "problem", "answer", "answer_type")
 ANSWER_TYPES = {"numeric", "expression", "multiple_choice"}
+FIRST_DRAW = 10  # per tier; see _tier_orders
 # Problems that point at a missing figure are already dropped by scripts/build_data.py.
 # A text check here was tried and only caught false positives ("they figure out", a
 # "shown below" table that is included), so there isn't one.
@@ -30,12 +31,33 @@ def load_split(split: str) -> list:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def _tier_orders(by_tier: dict, seed: int) -> dict:
+    """Return {tier: rows in sampling order}; a sample of k rows is the first k.
+
+    The first FIRST_DRAW rows of every tier are drawn before any other row is ordered,
+    which keeps the problems of the pilots, run with 10 per tier.
+    """
+    rng = random.Random(seed)
+    tiers = sorted(by_tier)
+    first = {tier: rng.sample(by_tier[tier], min(FIRST_DRAW, len(by_tier[tier]))) for tier in tiers}
+    orders = {}
+    for tier in tiers:
+        chosen = {row["id"] for row in first[tier]}
+        rest = [row for row in by_tier[tier] if row["id"] not in chosen]
+        rng.shuffle(rest)
+        orders[tier] = first[tier] + rest
+    return orders
+
+
 def select_problems(rows: list, per_tier: Optional[int] = None, seed: int = 0):
     """Return (problems, skipped): valid rows, at most `per_tier` from each tier.
 
-    The same rows, per_tier and seed always give the same sample. `skipped` counts
-    the invalid rows by reason.
+    The same rows, per_tier and seed always give the same sample, and with the same seed
+    a larger per_tier keeps every problem of a smaller one. `skipped` counts the invalid
+    rows by reason.
     """
+    if per_tier is not None and per_tier < 0:
+        raise ValueError("per_tier must not be negative")
     skipped = Counter()
     by_tier = {}
     for row in sorted(rows, key=lambda r: str(r.get("id"))):
@@ -45,12 +67,12 @@ def select_problems(rows: list, per_tier: Optional[int] = None, seed: int = 0):
             continue
         by_tier.setdefault(row["tier"], []).append(row)
 
-    rng = random.Random(seed)
+    orders = _tier_orders(by_tier, seed)
     problems = []
     for tier in sorted(by_tier):
         tier_rows = by_tier[tier]
         if per_tier is not None and per_tier < len(tier_rows):
-            tier_rows = sorted(rng.sample(tier_rows, per_tier), key=lambda r: r["id"])
+            tier_rows = sorted(orders[tier][:per_tier], key=lambda r: r["id"])
         problems.extend(tier_rows)
     return problems, skipped
 

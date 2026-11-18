@@ -57,9 +57,10 @@ def main():
     from dotenv import load_dotenv
     load_dotenv(config.ROOT / ".env")
     store = Store(config.DB_PATH)
-    model = CachedClient(make_client(args.model, args.effort, config.MAX_RETRIES), store)
-    judge_client = CachedClient(make_client(config.JUDGE_MODEL, config.JUDGE_EFFORT, config.MAX_RETRIES), store)
     run_id = args.run_id or f"{args.model}-{args.effort}-{args.split}"
+    model = CachedClient(make_client(args.model, args.effort, config.MAX_RETRIES), store, run_id)
+    judge_client = CachedClient(make_client(config.JUDGE_MODEL, config.JUDGE_EFFORT, config.MAX_RETRIES),
+                                store, run_id)
 
     def attempt(problem):
         try:

@@ -44,6 +44,13 @@ CREATE TABLE IF NOT EXISTS trials (
     created_at       TEXT NOT NULL,
     PRIMARY KEY (run_id, problem_id, condition)
 );
+
+CREATE TABLE IF NOT EXISTS run_requests (  -- which cached requests each run used
+    run_id       TEXT NOT NULL,
+    problem_id   TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    PRIMARY KEY (run_id, problem_id, request_hash)
+);
 """
 
 TRIAL_FIELDS = [
@@ -109,6 +116,10 @@ class Store:
             ),
         )
 
+    def link_run_request(self, run_id: str, problem_id: str, request_hash: str) -> None:
+        self._write("INSERT OR IGNORE INTO run_requests VALUES (?,?,?)",
+                    (run_id, problem_id, request_hash))
+
     # ---------- trials ----------
 
     def put_trial(self, trial: dict) -> None:
@@ -121,6 +132,19 @@ class Store:
 
     def get_trials(self, run_id: str) -> list:
         return self._read("SELECT * FROM trials WHERE run_id = ? ORDER BY problem_id", (run_id,))
+
+    def usage_by_run(self, run_id: str) -> list:
+        """Token totals per problem, model and role, for the requests a run used."""
+        return self._read(
+            """SELECT l.problem_id, r.model, r.role, COUNT(*) AS calls,
+                      SUM(r.input_tokens) AS input_tokens, SUM(r.output_tokens) AS output_tokens,
+                      SUM(r.cache_read_tokens) AS cache_read_tokens,
+                      SUM(r.cache_write_tokens) AS cache_write_tokens
+               FROM run_requests l JOIN responses r ON r.request_hash = l.request_hash
+               WHERE l.run_id = ?
+               GROUP BY l.problem_id, r.model, r.role""",
+            (run_id,),
+        )
 
     def usage_by_problem(self, problem_ids) -> list:
         """Token totals per problem, model and role, for the given problems."""

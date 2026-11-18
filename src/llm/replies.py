@@ -5,6 +5,7 @@ import re
 from typing import Optional
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+TRUNCATED_STOP_REASONS = {"length", "max_tokens"}  # OpenAI, Anthropic
 
 
 def parse_json(text: str) -> Optional[dict]:
@@ -44,3 +45,24 @@ def read_field(text: str, field: str) -> Optional[str]:
 
 def read_final_answer(text: str) -> Optional[str]:
     return read_field(text, "final_answer")
+
+
+def is_usable(text: str, stop_reason: str, schema: dict) -> bool:
+    """Whether a reply is complete and has the fields `schema` requires.
+
+    An empty field is still usable: it is the model's answer. A cut-off, empty or malformed
+    reply is not, so the cache asks the model again instead of reusing it.
+    """
+    if stop_reason in TRUNCATED_STOP_REASONS:
+        return False
+    reply = parse_json(text)
+    if reply is None:
+        return False
+    properties = schema.get("properties", {})
+    for field in schema.get("required", []):
+        if field not in reply:
+            return False
+        allowed = properties.get(field, {}).get("enum")
+        if allowed is not None and reply[field] not in allowed:
+            return False
+    return True

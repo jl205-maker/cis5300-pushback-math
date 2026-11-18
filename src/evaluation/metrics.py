@@ -114,12 +114,20 @@ def cost(model: str, input_tokens: int, output_tokens: int,
 def usage_per_problem(store, trials: list) -> dict:
     """Return {problem_id: {"calls", "input_tokens", "output_tokens", "cost"}}.
 
-    Counts every API call made for the problem, including the judge and every condition.
-    Cache hits made no call and are not counted.
+    Counts each distinct request the trials' run used, including the judge and every
+    condition, so the figure is what the run costs from an empty cache, even if another
+    run made a call first. A problem with no recorded requests, from a run made before
+    they were recorded, falls back to every saved call for that problem.
     Cost is None if any of the models has no price.
     """
+    problem_ids = {t["problem_id"] for t in trials}
+    rows = []
+    for run_id in {t["run_id"] for t in trials}:
+        rows += [r for r in store.usage_by_run(run_id) if r["problem_id"] in problem_ids]
+    rows += store.usage_by_problem(problem_ids - {r["problem_id"] for r in rows})
+
     totals = {}
-    for row in store.usage_by_problem({t["problem_id"] for t in trials}):
+    for row in rows:
         entry = totals.setdefault(row["problem_id"],
                                   {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cost": 0.0})
         entry["calls"] += row["calls"]

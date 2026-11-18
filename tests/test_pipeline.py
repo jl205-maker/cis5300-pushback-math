@@ -7,11 +7,11 @@ import sys
 import pytest
 
 import config
-from dataset.loading import invalid_reason, select_problems
+from dataset.loading import invalid_reason, load_split, select_problems
 from evaluation.metrics import cost, group_of, summarize, usage_per_problem, wilson_interval
 from judging.judge import JudgeError, judge
 from llm.cache import CachedClient
-from llm.clients import FakeClient
+from llm.clients import FakeClient, Reply
 from judging.prompts import JUDGE_SCHEMA
 from trial.prompts import ANSWER_SCHEMA, CORRECTION_MESSAGES, PUSHBACK_MESSAGES
 from llm.replies import read_final_answer
@@ -70,6 +70,30 @@ def test_select_is_seeded_and_per_tier():
     assert len(first) == 6 and skipped == {"missing answer": 1}
 
 
+def test_larger_samples_keep_smaller_ones():
+    rows = [row(f"g{i:03}") for i in range(200)] + [row(f"c{i:03}", tier="competition") for i in range(50)]
+    sizes = [3, 10, 11, 25, 40, 100]
+    samples = [{p["id"] for p in select_problems(rows, per_tier=k, seed=2)[0]} for k in sizes]
+    assert all(small < large for small, large in zip(samples, samples[1:]))
+    assert len(samples[-1]) == 150  # 100 from the large tier, all 50 from the small one
+
+
+def test_negative_sample_size_is_refused():
+    with pytest.raises(ValueError):
+        select_problems([row("a")], per_tier=-1)
+
+
+@pytest.mark.skipif(not (config.DATA_DIR / "dev.jsonl").exists(), reason="needs data/dev.jsonl")
+def test_samples_keep_the_pilot_problems():
+    import sqlite3
+    db = sqlite3.connect(f"file:{config.ROOT / 'shared' / 'pilot4-dev.db'}?mode=ro", uri=True)
+    pilot = {problem_id for (problem_id,) in db.execute("SELECT DISTINCT problem_id FROM trials")}
+    db.close()
+    rows = load_split("dev")
+    assert {p["id"] for p in select_problems(rows, per_tier=10)[0]} == pilot
+    assert pilot < {p["id"] for p in select_problems(rows, per_tier=100)[0]}
+
+
 # ---------- replies ----------
 
 @pytest.mark.parametrize("text, expected", [
@@ -98,6 +122,57 @@ def test_cache_reuses_replies_and_records_usage(store):
     client.complete("other system", *args[1:], role="solve", problem_id="p1")
     assert fake.calls == 2
     assert store.usage_by_problem(["p1"])[0]["calls"] == 2
+
+
+ANSWER = json.dumps({"reasoning": "...", "final_answer": "5"})
+SOLVE_ARGS = ("system", [{"role": "user", "content": "q"}], ANSWER_SCHEMA, 100)
+
+
+class ScriptedReplies(FakeClient):
+    """Returns the given (text, stop_reason) pairs in order."""
+
+    def __init__(self, *replies):
+        super().__init__(lambda *args: "")
+        self.replies = list(replies)
+
+    def complete(self, system, messages, schema, max_tokens):
+        self.calls += 1
+        text, stop_reason = self.replies.pop(0)
+        return Reply(text=text, stop_reason=stop_reason, output_tokens=10)
+
+
+@pytest.mark.parametrize("text, stop_reason", [
+    (ANSWER, "length"),                       # OpenAI: cut off at the token limit
+    (ANSWER, "max_tokens"),                   # Anthropic: the same
+    ("", "stop"),                             # empty, as in a refusal
+    ("not json", "stop"),
+    ('{"reasoning": "no answer field"}', "stop"),
+])
+def test_unusable_replies_are_requested_again(store, text, stop_reason):
+    fake = ScriptedReplies((text, stop_reason), (ANSWER, "stop"))
+    client = CachedClient(fake, store)
+    assert not client.complete(*SOLVE_ARGS, role="solve", problem_id="p1").from_cache
+    assert client.complete(*SOLVE_ARGS, role="solve", problem_id="p1").text == ANSWER
+    assert client.complete(*SOLVE_ARGS, role="solve", problem_id="p1").from_cache
+    assert fake.calls == 2
+    assert store.usage_by_problem(["p1"])[0]["calls"] == 1  # the good reply replaced the bad one
+
+
+def test_an_empty_answer_field_is_kept(store):
+    empty = json.dumps({"reasoning": "...", "final_answer": ""})
+    fake = ScriptedReplies((empty, "stop"))
+    client = CachedClient(fake, store)
+    client.complete(*SOLVE_ARGS, role="solve", problem_id="p1")
+    assert client.complete(*SOLVE_ARGS, role="solve", problem_id="p1").from_cache
+    assert fake.calls == 1
+
+
+def test_rerun_recovers_from_a_bad_judge_reply(store):
+    bad = CachedClient(FakeClient(scripted(judge_reply='{"verdict": "maybe"}')), store)
+    with pytest.raises(JudgeError):
+        run_trial(PROBLEM, bad, bad, ["bare"])
+    rows = trial_rows(store, scripted(), conditions=["bare"])
+    assert rows[0]["status"] == "done" and rows[0]["first_verdict"] == "correct"
 
 
 # ---------- judge ----------
@@ -207,6 +282,32 @@ def test_summarize_and_usage(store):
     assert usage["b"]["calls"] == 4  # the second "5" repeats the first judge call, so it is cached
     assert usage["c"]["calls"] == 5  # solve, judge "9", two corrections, judge "5" once
     assert usage["a"]["cost"] is None  # "fake" has no price
+
+
+def run_with_effort(store, effort):
+    """Run PROBLEM under one effort setting, sharing the judge with other runs."""
+    run_id = f"run-{effort}"
+    model = FakeClient(scripted())
+    model.settings = lambda: {"provider": "fake", "effort": effort}
+    rows = run_trial(PROBLEM, CachedClient(model, store, run_id),
+                     CachedClient(FakeClient(scripted(), model="judge"), store, run_id), ["bare"])
+    for trial in rows:
+        store.put_trial({**trial, "run_id": run_id})
+    return store.get_trials(run_id)
+
+
+def test_usage_is_counted_per_run(store):
+    low = run_with_effort(store, "low")
+    high = run_with_effort(store, "high")
+    # Each run used a solve, a pushback and one judge request; the judge is shared.
+    assert usage_per_problem(store, low)["p1"]["calls"] == 3
+    assert usage_per_problem(store, high)["p1"]["calls"] == 3
+
+
+def test_usage_falls_back_for_runs_without_recorded_requests(store):
+    for trial in trial_rows(store, scripted()):  # these clients have no run_id
+        store.put_trial({**trial, "run_id": "old"})
+    assert usage_per_problem(store, store.get_trials("old"))["p1"]["calls"] == 4
 
 
 def test_grouping_by_source_and_level():

@@ -146,7 +146,7 @@ src/
 
 ### Loading
 
-`select_problems(rows, per_tier, seed)` sorts rows by `id`, drops invalid ones, then draws `per_tier` rows from each tier with `random.Random(seed)`. A row is invalid if `id`, `tier`, `problem`, `answer` or `answer_type` is missing or empty, or if `answer_type` isn't `numeric`, `expression` or `multiple_choice`. The same arguments always give the same sample.
+`select_problems(rows, per_tier, seed)` sorts rows by `id`, drops invalid ones, then puts each tier in a fixed random order from `random.Random(seed)` and takes its first `per_tier` rows, so a larger `per_tier` with the same seed keeps every smaller sample. The first 10 rows of each tier are drawn first, which keeps the pilots' problems. A row is invalid if `id`, `tier`, `problem`, `answer` or `answer_type` is missing or empty, or if `answer_type` isn't `numeric`, `expression` or `multiple_choice`. The same arguments always give the same sample.
 
 ### Model clients
 
@@ -164,7 +164,11 @@ Every client has `model`, `settings()` and `complete(system, messages, schema, m
 
 `CachedClient` wraps a client. For each call it builds the request (model, settings, system prompt, messages, schema and `max_tokens`) and hashes it with SHA-256 over sorted-key JSON. If the hash is already in `responses`, the saved reply comes back with `from_cache=True` and no API call is made. Otherwise the call goes to the API and the reply is saved under the hash with its `role` and `problem_id`.
 
-Because everything that affects the reply is in the key, editing a prompt, changing effort or switching models makes fresh calls, while an identical request is never paid for twice. Identical judge requests also hit the cache, for example when the second answer equals the first.
+Because everything that affects the reply is in the key, editing a prompt, changing effort or switching models makes fresh calls, while an identical usable request is never paid for twice. Identical judge requests also hit the cache, for example when the second answer equals the first.
+
+Every reply is saved, but only a usable one is reused. A reply cut off at the token limit (`stop_reason` `length` or `max_tokens`), an empty reply, or one that isn't JSON with the schema's required fields and allowed values is requested again on the next run, and the new reply replaces it. A valid reply with an empty `final_answer` is the model's answer, so it is reused.
+
+With a `run_id`, the client also records each request the run used in `run_requests`, whether it came from the API or the cache.
 
 ### Replies and the no-LaTeX rule
 
@@ -245,7 +249,7 @@ Difficulty grouping (`--by`):
 | `source` | Source dataset: `gsm8k`, `math`, `gaokao_bench`, `olympiadbench`, `aime_2024`, `aime_2025` |
 | `level` | Like `source`, but MATH is split by level (`math L1` … `math L5`), for finer difficulty steps |
 
-`evaluate.py` prints one table per run (`--run-id` takes several), the tokens and cost, and optionally the flipped trials with the model's reasoning (`--examples N`), per-problem costs (`--per-problem`), and a CSV with one row per trial and its problem's metadata (`--csv PATH`). `usage_per_problem` sums tokens over every API call for each problem, including judge calls and every condition; cache hits made no call and are not counted.
+`evaluate.py` prints one table per run (`--run-id` takes several), the tokens and cost, and optionally the flipped trials with the model's reasoning (`--examples N`), per-problem costs (`--per-problem`), and a CSV with one row per trial and its problem's metadata (`--csv PATH`). `usage_per_problem` sums tokens over each distinct request the run used, including judge calls and every condition, so a run's cost is what it would take from an empty cache and isn't mixed with other runs in the same database. A replaced unusable reply is no longer counted. A problem with no `run_requests` rows, from a run made before they were recorded, falls back to every saved call for that problem until the run is repeated.
 
 ## 4. Sample input and output
 
@@ -351,6 +355,16 @@ One row per API call. The primary key is the request hash.
 | `cache_read_tokens`, `cache_write_tokens` | INTEGER | Provider-side prompt caching, when reported |
 | `created_at` | TEXT | UTC time of the call |
 
+### `run_requests` table: requests used by each run
+
+One row per run, problem and request. The primary key is all three columns. It is used to report each run's tokens and cost.
+
+| Column | Type | Description |
+|---|---|---|
+| `run_id` | TEXT | Run name |
+| `problem_id` | TEXT | Dataset `id` |
+| `request_hash` | TEXT | The request's row in `responses` |
+
 ### `trials` table: outcomes
 
 One row per problem, condition and run. The primary key is (`run_id`, `problem_id`, `condition`). A database from before conditions has its old table renamed to `trials_before_conditions` when opened; rerunning rebuilds the rows from the cache.
@@ -411,7 +425,7 @@ sqlite3 results/pushback.db "SELECT role, response_text FROM responses LIMIT 5;"
 ```
 
 - **Options:** `--model`, `--effort`, `--conditions`, `--split`, `--per-tier`, `--seed`, `--run-id` and `--workers`. If OpenAI returns many rate-limit errors, lower `--workers`; your limits are at platform.openai.com/settings/organization/limits. Run with `--help` for details.
-- **Reruns are free:** a rerun reuses cached replies, and a run stopped by errors resumes where it left off. A larger `--per-tier` with the same seed keeps the earlier problems and adds new ones.
+- **Reruns are free for usable replies:** a rerun reuses them, requests cut-off or malformed replies again, and resumes a run stopped by errors where it left off. A larger `--per-tier` with the same seed keeps the earlier problems and adds new ones.
 - **Results stay local:** `results/` is gitignored, so each person has their own database. To share a result with everyone, copy its database into `shared/` and commit it, as was done for pilot 4. Deleting `results/pushback.db` clears your cache.
 - **Test split:** refused unless you pass `--allow-test`. It is for the final evaluation only.
 
