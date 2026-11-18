@@ -24,12 +24,12 @@ class Reply:
 class AnthropicClient:
     """Claude through the Anthropic SDK, with the reply constrained to `schema`."""
 
-    def __init__(self, model: str, effort: Optional[str] = None):
-        import anthropic  # imported here so tests and --fake runs don't need a key
+    def __init__(self, model: str, effort: Optional[str] = None, max_retries: int = 2):
+        import anthropic  # imported here so the tests and OpenAI-only runs don't need it
 
         self.model = model
         self.effort = effort
-        self._client = anthropic.Anthropic()
+        self._client = anthropic.Anthropic(max_retries=max_retries)
 
     def settings(self) -> dict:
         return {"provider": "anthropic", "effort": self.effort}
@@ -62,13 +62,14 @@ class AnthropicClient:
 class OpenAIClient:
     """An OpenAI chat model, with the reply constrained to `schema`."""
 
-    def __init__(self, model: str, effort: Optional[str] = None, temperature: Optional[float] = None):
+    def __init__(self, model: str, effort: Optional[str] = None, temperature: Optional[float] = None,
+                 max_retries: int = 2):
         import openai
 
         self.model = model
         self.effort = effort  # reasoning effort; only reasoning models accept it
         self.temperature = temperature  # None leaves the model's default
-        self._client = openai.OpenAI()
+        self._client = openai.OpenAI(max_retries=max_retries)
 
     def settings(self) -> dict:
         return {"provider": "openai", "effort": self.effort, "temperature": self.temperature}
@@ -120,8 +121,12 @@ class FakeClient:
                      output_tokens=len(text) // 4, stop_reason="end_turn")
 
 
-def make_client(model: str, effort: Optional[str] = None):
-    """Pick the provider from the model name: "claude..." is Anthropic, anything else OpenAI."""
+def make_client(model: str, effort: Optional[str] = None, max_retries: int = 2):
+    """Pick the provider from the model name: "claude..." is Anthropic, anything else OpenAI.
+
+    `max_retries` is passed to the SDK, which retries 429, 408, 409 and 5xx responses and
+    connection errors with exponential backoff.
+    """
     if model.startswith("claude"):
-        return AnthropicClient(model, effort=effort)
-    return OpenAIClient(model, effort=effort)
+        return AnthropicClient(model, effort=effort, max_retries=max_retries)
+    return OpenAIClient(model, effort=effort, max_retries=max_retries)

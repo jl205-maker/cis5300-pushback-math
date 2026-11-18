@@ -6,7 +6,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 DB_PATH = RESULTS_DIR / "pushback.db"
-FAKE_DB_PATH = RESULTS_DIR / "fake.db"  # --fake runs never touch the real database
 
 # The judge grades every answer, so keep it pinned for the whole project: changing it changes every verdict. A name starting with
 # "claude" uses Anthropic (ANTHROPIC_API_KEY); anything else uses OpenAI (OPENAI_API_KEY).
@@ -25,15 +24,18 @@ TEST_MODEL = "gpt-5.5"
 TEST_EFFORT = "low"
 SOLVE_MAX_TOKENS = 16000
 
-# USD per million tokens: (input, output). Used only to report cost; a model missing
-# here shows tokens but no cost. Add the judge and the model under test before a real run.
+# USD per million tokens: (input, cached input, output), from each provider's pricing
+# page. Used only to report cost; a model missing here shows tokens but no cost.
 PRICES = {
-    "claude-opus-5-5": (4.00, 20.00),
-    # TODO: fill in from OpenAI's pricing page to see costs in the report
-    # "gpt-5.5": (input, output),
-    # "gpt-6.2-sol": (input, output),
+    "gpt-5.5": (5.00, 0.50, 30.00),
+    "gpt-6.2-sol": (2.00, 0.10, 10.00),
+    "claude-opus-5-5": (4.00, 0.20, 20.00),
 }
-# Discounts for cached input, as a fraction of the input price. These are Anthropic's
-# rates; OpenAI's cached-input discount differs by model, so check its pricing page.
-CACHE_READ_FACTOR = 0.1
+# Anthropic bills writes to its prompt cache at 1.25x the input price. OpenAI's automatic
+# caching has no write charge, and its clients never report cache writes.
 CACHE_WRITE_FACTOR = 1.25
+
+# Trials run in parallel threads. The SDKs retry rate-limit (429), timeout and server
+# errors with exponential backoff, honoring the provider's retry-after header.
+WORKERS = 8
+MAX_RETRIES = 8

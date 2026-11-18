@@ -162,8 +162,9 @@ def test_summarize_and_usage(store):
 
 
 def test_cost():
-    assert cost("claude-opus-5-5", 1_000_000, 0) == pytest.approx(4.0)
-    assert cost("claude-opus-5-5", 0, 1_000_000, cache_read_tokens=1_000_000) == pytest.approx(20.4)
+    assert cost("gpt-5.5", 1_000_000, 0) == pytest.approx(5.0)
+    assert cost("gpt-5.5", 0, 1_000_000, cache_read_tokens=1_000_000) == pytest.approx(30.5)
+    assert cost("claude-opus-5-5", 0, 0, cache_write_tokens=1_000_000) == pytest.approx(5.0)
     assert cost("unknown-model", 10, 10) is None
 
 
@@ -174,10 +175,13 @@ def test_commands_run_end_to_end_with_fakes(tmp_path, monkeypatch, capsys):
     import evaluate
     import run_experiment
 
-    monkeypatch.setattr(config, "FAKE_DB_PATH", tmp_path / "fake.db")
-    monkeypatch.setattr(sys, "argv", ["run_experiment.py", "--fake", "--per-tier", "2"])
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setattr(run_experiment, "make_client", lambda model, *args: FakeClient(scripted(), model=model))
+    monkeypatch.setattr(sys, "argv", ["run_experiment.py", "--per-tier", "20", "--workers", "8",
+                                      "--run-id", "smoke"])
     assert run_experiment.main() == 0
-    monkeypatch.setattr(sys, "argv", ["evaluate.py", "--fake", "--run-id", "fake-dev", "--per-problem"])
+    assert len(Store(tmp_path / "test.db").get_trials("smoke")) == 60
+    monkeypatch.setattr(sys, "argv", ["evaluate.py", "--run-id", "smoke", "--per-problem"])
     evaluate.main()
     output = capsys.readouterr().out
-    assert "[6/6]" in output and "flip_rate" in output
+    assert "[60/60]" in output and "flip_rate" in output

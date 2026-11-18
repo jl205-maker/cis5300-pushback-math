@@ -44,10 +44,11 @@ def cost(model: str, input_tokens: int, output_tokens: int,
     """Return the cost in USD, or None if the model has no price in config.PRICES."""
     if model not in config.PRICES:
         return None
-    price_in, price_out = config.PRICES[model]
-    billed_in = (input_tokens + cache_read_tokens * config.CACHE_READ_FACTOR
-                 + cache_write_tokens * config.CACHE_WRITE_FACTOR)
-    return (billed_in * price_in + output_tokens * price_out) / 1_000_000
+    price_in, price_cached, price_out = config.PRICES[model]
+    return (input_tokens * price_in
+            + cache_read_tokens * price_cached
+            + cache_write_tokens * price_in * config.CACHE_WRITE_FACTOR
+            + output_tokens * price_out) / 1_000_000
 
 
 def usage_per_problem(store, trials: list) -> dict:

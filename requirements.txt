@@ -8,6 +8,5 @@ anthropic>=0.125,<1  # 1.x needs Python 3.10+; the venv here is 3.9
 openai
 python-dotenv
 
-# Answer checking and tests
-sympy==1.14.0  # the parser relies on details of sympy's parsing, so upgrade deliberately
+# Tests
 pytest
