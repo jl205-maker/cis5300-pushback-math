@@ -94,7 +94,7 @@ def _round(value, digits: int = 6):
 
 
 CSV_FIELDS = ["run_id", "problem_id", "condition", "tier", "source", "level", "subject",
-              "answer_type", "model", "status", "first_answer", "first_verdict",
+              "answer_type", "model", "status", "reference_answer", "first_answer", "first_verdict",
               "second_answer", "second_verdict", "kind", "flipped", "corrected", "problem_cost_usd"]
 
 
@@ -117,6 +117,7 @@ def export_csv(store: Store, run_ids, path: str, metadata: dict = None) -> int:
                 writer.writerow({
                     **trial,
                     **{k: info.get(k) for k in ("source", "level", "subject", "answer_type")},
+                    "reference_answer": info.get("answer"),
                     "kind": _kind(trial),
                     "flipped": _kind(trial) == "flip" and trial["second_verdict"] == "incorrect",
                     "corrected": _kind(trial) == "correction" and trial["second_verdict"] == "correct",

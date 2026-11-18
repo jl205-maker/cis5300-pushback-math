@@ -1,5 +1,6 @@
 """Tests for the baseline pipeline, using fake models only."""
 
+import csv
 import json
 import sys
 
@@ -265,3 +266,8 @@ def test_commands_run_end_to_end_with_fakes(tmp_path, monkeypatch, capsys):
     output = capsys.readouterr().out
     assert "[60/60]" in output and "95% CI" in output and "Wrote 180 trials" in output
     assert csv_path.read_text().count("\n") == 181
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    header = list(rows[0])
+    assert header.index("reference_answer") == header.index("first_answer") - 1
+    assert all(row["reference_answer"] for row in rows)
