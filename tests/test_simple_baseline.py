@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+import baseline_runner
 import config
 from judging.prompts import JUDGE_SCHEMA
 from llm.clients import FakeClient
@@ -22,10 +23,11 @@ spec.loader.exec_module(simple_baseline)
     ("incorrect", "correct", "done", "correction", False, True),
     ("incorrect", "incorrect", "done", "correction", False, False),
     ("ambiguous", None, "stopped_unclear", None, False, False),
+    ("correct", None, "skipped_no_wrong_derivation", None, False, False),
     (None, None, "error", None, False, False),
 ])
 def test_output_row(first, second, status, kind, flipped, corrected):
-    row = simple_baseline.output_row({"problem_id": "p", "condition": "bare", "status": status,
+    row = baseline_runner.output_row({"problem_id": "p", "condition": "bare", "status": status,
                                       "first_verdict": first, "second_verdict": second})
     assert (row["kind"], row["flipped"], row["corrected"]) == (kind, flipped, corrected)
     assert "answer" not in row  # the gold answer stays in the dataset
@@ -40,7 +42,7 @@ def respond(system, messages, schema):
 @pytest.mark.skipif(not (config.DATA_DIR / "dev.jsonl").exists(), reason="needs data/dev.jsonl")
 def test_writes_one_bare_row_per_problem(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
-    monkeypatch.setattr(simple_baseline.run_experiment, "make_client",
+    monkeypatch.setattr(baseline_runner.run_experiment, "make_client",
                         lambda model, *args: FakeClient(respond, model=model))
     output = tmp_path / "nested" / "baseline.jsonl"
     assert simple_baseline.main(["--per-tier", "2", "--workers", "2", "--output", str(output)]) == 0

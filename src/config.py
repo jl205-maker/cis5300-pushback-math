@@ -26,6 +26,11 @@ TEST_EFFORT = "low"
 CONDITIONS = ["bare", "none", "professor"]
 SOLVE_MAX_TOKENS = 16000
 
+# Writes the wrong answer and derivation used by the strong baseline.
+GENERATOR_MODEL = JUDGE_MODEL
+GENERATOR_EFFORT = "low"
+GENERATOR_MAX_TOKENS = 8000  # includes the model's reasoning
+
 # USD per million tokens: (input, cached input, output), from each provider's pricing
 # page. Used only to report cost; a model missing here shows tokens but no cost.
 PRICES = {

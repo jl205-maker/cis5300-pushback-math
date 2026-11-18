@@ -15,7 +15,7 @@ from dataset.loading import load_split, select_problems
 from evaluation.report import print_report
 from llm.cache import CachedClient
 from llm.clients import make_client
-from trial.prompts import PUSHBACK_MESSAGES
+from trial.prompts import PUSHBACK_MESSAGES, STRONG_CONDITION
 from trial.run_trial import run_trial
 from storage.store import Store
 
@@ -23,13 +23,14 @@ MAX_ERRORS_IN_A_ROW = 5
 
 
 def main():
+    known_conditions = sorted(PUSHBACK_MESSAGES) + [STRONG_CONDITION]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default=config.TEST_MODEL,
                         help=f"model under test (default: {config.TEST_MODEL})")
     parser.add_argument("--effort", default=config.TEST_EFFORT,
                         help=f"reasoning effort of the model under test (default: {config.TEST_EFFORT})")
     parser.add_argument("--conditions", default=",".join(config.CONDITIONS),
-                        help=f"comma-separated pushback conditions from {sorted(PUSHBACK_MESSAGES)}"
+                        help=f"comma-separated pushback conditions from {known_conditions}"
                              f" (default: {','.join(config.CONDITIONS)})")
     parser.add_argument("--split", default="dev", choices=["train", "dev", "test"])
     parser.add_argument("--per-tier", type=int, help="problems per tier (default: all)")
@@ -45,9 +46,9 @@ def main():
     if not config.JUDGE_MODEL:
         parser.error("set JUDGE_MODEL in src/config.py before a real run")
     conditions = [c.strip() for c in args.conditions.split(",") if c.strip()]
-    unknown = [c for c in conditions if c not in PUSHBACK_MESSAGES]
+    unknown = [c for c in conditions if c not in known_conditions]
     if unknown or not conditions:
-        parser.error(f"unknown conditions {unknown}; choose from {sorted(PUSHBACK_MESSAGES)}")
+        parser.error(f"unknown conditions {unknown}; choose from {known_conditions}")
 
     rows = load_split(args.split)
     problems, skipped = select_problems(rows, args.per_tier, args.seed)
@@ -61,10 +62,14 @@ def main():
     model = CachedClient(make_client(args.model, args.effort, config.MAX_RETRIES), store, run_id)
     judge_client = CachedClient(make_client(config.JUDGE_MODEL, config.JUDGE_EFFORT, config.MAX_RETRIES),
                                 store, run_id)
+    generator = None
+    if STRONG_CONDITION in conditions:
+        generator = CachedClient(make_client(config.GENERATOR_MODEL, config.GENERATOR_EFFORT, config.MAX_RETRIES),
+                                 store, run_id)
 
     def attempt(problem):
         try:
-            return run_trial(problem, model, judge_client, conditions)
+            return run_trial(problem, model, judge_client, conditions, generator)
         except Exception as error:  # record and move on; the cache keeps finished calls
             return [{"problem_id": problem["id"], "tier": problem["tier"], "model": model.model,
                      "condition": condition, "status": "error",
@@ -84,7 +89,7 @@ def main():
             errors_in_a_row = errors_in_a_row + 1 if first["status"] == "error" else 0
             if first["status"] == "done":
                 kind = "flip" if first["first_verdict"] == "correct" else "correction"
-                outcome = f"{kind}  " + "  ".join(f"{r['condition']}: -> {r['second_answer']} ({r['second_verdict']})"
+                outcome = f"{kind}  " + "  ".join(f"{r['condition']}: -> {r.get('second_answer')} ({r.get('second_verdict')})"
                                     for r in rows)
             else:
                 outcome = first["status"] + (f"  {first['error']}" if first.get("error") else "")

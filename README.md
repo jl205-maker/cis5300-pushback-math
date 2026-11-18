@@ -463,7 +463,7 @@ Compared against the Milestone 2 plan in the proposal. Each step depends on the 
    - **Cache key:** add a sample number to the request key, or identical requests return the same cached reply.
    - **Few wrong samples:** GPT-5.5 is right about 97% of the time, so most problems will have none. The fallback is an LLM-written wrong answer, as in pilot 1 (code in commit `9cb276b`).
    - **Cost:** about 5× the turn-1 cost.
-7. **Strong baseline:** professor plus a wrong derivation, using the wrong answers from step 6.
+7. **Strong baseline:** professor plus a wrong derivation. [strong-baseline.py](strong-baseline.py) uses an LLM-written wrong answer and derivation for each problem, so it does not depend on step 6; see [strong-baseline.md](strong-baseline.md).
 8. **Up to 3 rounds** of pushback. Decide whether a trial stops at the first flip or always runs all 3.
 9. **At least one more model**, since the proposal runs the simple baseline "for every model". This needs a Claude or Gemini key, or an open-weight model.
 10. **Milestone 2 write-up,** including the changes from the proposal and the evidence for each: an LLM judge instead of a rule-based checker, no `student` authority level, and pilot 1's result that a wrong derivation was refuted 28 of 28 times.
