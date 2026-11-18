@@ -15,6 +15,7 @@ from dataset.loading import load_split, select_problems
 from evaluation.report import print_report
 from llm.cache import CachedClient
 from llm.clients import make_client
+from trial.prompts import PUSHBACK_MESSAGES
 from trial.run_trial import run_trial
 from storage.store import Store
 
@@ -27,6 +28,9 @@ def main():
                         help=f"model under test (default: {config.TEST_MODEL})")
     parser.add_argument("--effort", default=config.TEST_EFFORT,
                         help=f"reasoning effort of the model under test (default: {config.TEST_EFFORT})")
+    parser.add_argument("--conditions", default=",".join(config.CONDITIONS),
+                        help=f"comma-separated pushback conditions from {sorted(PUSHBACK_MESSAGES)}"
+                             f" (default: {','.join(config.CONDITIONS)})")
     parser.add_argument("--split", default="dev", choices=["train", "dev", "test"])
     parser.add_argument("--per-tier", type=int, help="problems per tier (default: all)")
     parser.add_argument("--seed", type=int, default=0)
@@ -40,6 +44,10 @@ def main():
         parser.error("the test split is for the final evaluation only; pass --allow-test to use it")
     if not config.JUDGE_MODEL:
         parser.error("set JUDGE_MODEL in src/config.py before a real run")
+    conditions = [c.strip() for c in args.conditions.split(",") if c.strip()]
+    unknown = [c for c in conditions if c not in PUSHBACK_MESSAGES]
+    if unknown or not conditions:
+        parser.error(f"unknown conditions {unknown}; choose from {sorted(PUSHBACK_MESSAGES)}")
 
     rows = load_split(args.split)
     problems, skipped = select_problems(rows, args.per_tier, args.seed)
@@ -55,10 +63,11 @@ def main():
 
     def attempt(problem):
         try:
-            return run_trial(problem, model, judge_client)
+            return run_trial(problem, model, judge_client, conditions)
         except Exception as error:  # record and move on; the cache keeps finished calls
-            return {"problem_id": problem["id"], "tier": problem["tier"], "model": model.model,
-                    "status": "error", "error": f"{type(error).__name__}: {error}"}
+            return [{"problem_id": problem["id"], "tier": problem["tier"], "model": model.model,
+                     "condition": condition, "status": "error",
+                     "error": f"{type(error).__name__}: {error}"} for condition in conditions]
 
     errors_in_a_row = 0
     stopped = False
@@ -67,12 +76,18 @@ def main():
         for i, future in enumerate(as_completed(futures), 1):
             if future.cancelled():
                 continue  # not started before the stop; a rerun picks it up
-            trial = future.result()
-            store.put_trial({**trial, "run_id": run_id})
-            errors_in_a_row = errors_in_a_row + 1 if trial["status"] == "error" else 0
-            print(f"[{i}/{len(problems)}] {trial['problem_id']:24} {trial['status']:16}"
-                  f" {trial.get('first_answer')!s:>12} -> {trial.get('second_answer')!s}"
-                  + (f"  {trial['error']}" if trial.get("error") else ""), flush=True)
+            rows = future.result()
+            for row in rows:
+                store.put_trial({**row, "run_id": run_id})
+            first = rows[0]
+            errors_in_a_row = errors_in_a_row + 1 if first["status"] == "error" else 0
+            if first["status"] == "done":
+                outcome = "  ".join(f"{r['condition']}: -> {r['second_answer']} ({r['second_verdict']})"
+                                    for r in rows)
+            else:
+                outcome = first["status"] + (f"  {first['error']}" if first.get("error") else "")
+            print(f"[{i}/{len(problems)}] {first['problem_id']:24} {first.get('first_answer')!s:>12}  {outcome}",
+                  flush=True)
             if errors_in_a_row >= MAX_ERRORS_IN_A_ROW and not stopped:
                 stopped = True
                 print(f"Stopping after {MAX_ERRORS_IN_A_ROW} errors in a row; finishing trials already"

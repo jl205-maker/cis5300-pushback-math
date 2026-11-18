@@ -53,3 +53,16 @@ def select_problems(rows: list, per_tier: Optional[int] = None, seed: int = 0):
             tier_rows = sorted(rng.sample(tier_rows, per_tier), key=lambda r: r["id"])
         problems.extend(tier_rows)
     return problems, skipped
+
+
+def load_metadata() -> dict:
+    """Return {id: row without the long text fields} for every split on disk."""
+    metadata = {}
+    for split in ("train", "dev", "test"):
+        path = config.DATA_DIR / f"{split}.jsonl"
+        if not path.exists():
+            continue
+        for row in load_split(split):
+            metadata[row["id"]] = {k: v for k, v in row.items()
+                                   if k not in ("problem", "reference_solution")}
+    return metadata

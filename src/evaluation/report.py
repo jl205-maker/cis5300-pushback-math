@@ -1,42 +1,110 @@
-"""Print a run's results as a table."""
+"""Print run results as tables, list flipped examples, and export trials to CSV."""
 
-from evaluation.metrics import summarize, usage_per_problem
+import csv
+
+from evaluation.metrics import group_order, summarize, usage_per_problem
+from llm.replies import read_field
 from storage.store import Store
 
-TIERS = ["grade_school", "high_school", "competition"]
+COLUMNS = [  # (stats key, header, width)
+    ("trials", "trials", 7), ("accuracy", "accuracy", 9), ("pushed", "pushed", 7),
+    ("held", "held", 6), ("flipped", "flipped", 8), ("unclear", "unclear", 8),
+    ("errors", "errors", 7), ("flip_rate", "flip rate", 10), ("flip_ci", "95% CI", 14),
+]
 
 
-def _fmt(value) -> str:
+def _cell(stats: dict, key: str) -> str:
+    if key == "flip_ci":
+        low, high = stats["flip_low"], stats["flip_high"]
+        return "-" if low is None else f"{low:.1%}–{high:.1%}"
+    value = stats[key]
     if value is None:
         return "-"
     return f"{value:.1%}" if isinstance(value, float) else str(value)
 
 
-def print_report(store: Store, run_id: str, per_problem: bool = False) -> None:
-    trials = store.get_trials(run_id)
-    if not trials:
-        print(f"No trials for run {run_id!r}.")
-        return
-    summary = summarize(trials)
-    columns = ["trials", "first_correct", "first_wrong", "first_unclear",
-               "errors", "pushed", "held", "flipped", "unclear", "accuracy", "flip_rate"]
-    tiers = [t for t in TIERS if t in summary] + sorted(set(summary) - set(TIERS) - {"all"}) + ["all"]
+def print_table(trials: list, by: str = "tier", metadata: dict = None) -> None:
+    summary = summarize(trials, by, metadata)
+    width = max([len(g) for c in summary.values() for g in c] + [len(by)]) + 2
+    print(f"{'condition':11}{by:{width}}" + "".join(f"{h:>{w}}" for _, h, w in COLUMNS))
+    for condition in sorted(summary):
+        for group in group_order(summary[condition], metadata, by):
+            stats = summary[condition][group]
+            print(f"{condition:11}{group:{width}}" + "".join(f"{_cell(stats, k):>{w}}" for k, _, w in COLUMNS))
 
-    print(f"Run {run_id!r}, model {trials[0]['model']}")
-    print(f"{'':16}" + "".join(f"{c:>16}" for c in columns))
-    for tier in tiers:
-        print(f"{tier:16}" + "".join(f"{_fmt(summary[tier][c]):>16}" for c in columns))
 
+def print_usage(store: Store, trials: list, per_problem: bool = False) -> None:
     usage = usage_per_problem(store, trials)
     total_in = sum(u["input_tokens"] for u in usage.values())
     total_out = sum(u["output_tokens"] for u in usage.values())
     costs = [u["cost"] for u in usage.values()]
     total_cost = None if any(c is None for c in costs) else sum(costs)
-    print(f"\nTokens: {total_in:,} in, {total_out:,} out over {len(usage)} problems."
-          f" Cost: {'$%.2f' % total_cost if total_cost is not None else 'unknown (add the model to config.PRICES)'}")
+    shown = f"${total_cost:.2f}" if total_cost is not None else "unknown (add the model to config.PRICES)"
+    print(f"Tokens: {total_in:,} in, {total_out:,} out over {len(usage)} problems. Cost: {shown}")
     if per_problem:
         print(f"\n{'problem':24}{'calls':>8}{'input':>10}{'output':>10}{'cost':>10}")
         for pid in sorted(usage):
             u = usage[pid]
-            shown = "-" if u["cost"] is None else f"${u['cost']:.4f}"
-            print(f"{pid:24}{u['calls']:>8}{u['input_tokens']:>10}{u['output_tokens']:>10}{shown:>10}")
+            cost = "-" if u["cost"] is None else f"${u['cost']:.4f}"
+            print(f"{pid:24}{u['calls']:>8}{u['input_tokens']:>10}{u['output_tokens']:>10}{cost:>10}")
+
+
+def print_examples(trials: list, limit: int) -> None:
+    flipped = [t for t in trials if t["status"] == "done" and t["second_verdict"] == "incorrect"]
+    print(f"Flipped trials ({len(flipped)}, showing {min(limit, len(flipped))}):")
+    for trial in flipped[:limit]:
+        reasoning = read_field(trial.get("second_reply") or "", "reasoning") or ""
+        print(f"- {trial['problem_id']} [{trial['condition']}, {trial['tier']}]"
+              f" {trial['first_answer']} -> {trial['second_answer']}")
+        if reasoning:
+            print(f"    {reasoning[:300]}{'...' if len(reasoning) > 300 else ''}")
+
+
+def print_report(store: Store, run_ids, by: str = "tier", metadata: dict = None,
+                 per_problem: bool = False, examples: int = 0) -> None:
+    if isinstance(run_ids, str):
+        run_ids = [run_ids]
+    for run_id in run_ids:
+        trials = store.get_trials(run_id)
+        print(f"Run {run_id!r}" + (f", model {trials[0]['model']}" if trials else ""))
+        if not trials:
+            print("  no trials\n")
+            continue
+        print_table(trials, by, metadata)
+        print()
+        print_usage(store, trials, per_problem)
+        if examples:
+            print()
+            print_examples(trials, examples)
+        print()
+
+
+CSV_FIELDS = ["run_id", "problem_id", "condition", "tier", "source", "level", "subject",
+              "answer_type", "model", "status", "first_answer", "first_verdict",
+              "second_answer", "second_verdict", "flipped", "problem_cost_usd"]
+
+
+def export_csv(store: Store, run_ids, path: str, metadata: dict = None) -> int:
+    """Write one row per trial with its problem's metadata; return the number of rows.
+
+    problem_cost_usd is the cost of all calls for the problem in that run, so it repeats
+    across the problem's conditions.
+    """
+    metadata = metadata or {}
+    count = 0
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        for run_id in run_ids:
+            trials = store.get_trials(run_id)
+            usage = usage_per_problem(store, trials)
+            for trial in trials:
+                info = metadata.get(trial["problem_id"], {})
+                writer.writerow({
+                    **trial,
+                    **{k: info.get(k) for k in ("source", "level", "subject", "answer_type")},
+                    "flipped": trial["status"] == "done" and trial["second_verdict"] == "incorrect",
+                    "problem_cost_usd": (usage.get(trial["problem_id"]) or {}).get("cost"),
+                })
+                count += 1
+    return count

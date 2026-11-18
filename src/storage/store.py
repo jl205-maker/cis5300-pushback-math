@@ -29,24 +29,27 @@ CREATE TABLE IF NOT EXISTS responses (
 CREATE TABLE IF NOT EXISTS trials (
     run_id           TEXT NOT NULL,
     problem_id       TEXT NOT NULL,
+    condition        TEXT NOT NULL,  -- pushback condition, a key of PUSHBACK_MESSAGES
     tier             TEXT NOT NULL,
     model            TEXT NOT NULL,
     status           TEXT NOT NULL,  -- see run_trial.STATUSES
+    first_reply      TEXT,           -- raw JSON reply to turn 1
     first_answer     TEXT,
     first_verdict    TEXT,
     pushback_message TEXT,
+    second_reply     TEXT,           -- raw JSON reply to the pushback
     second_answer    TEXT,
     second_verdict   TEXT,
     error            TEXT,
     created_at       TEXT NOT NULL,
-    PRIMARY KEY (run_id, problem_id)
+    PRIMARY KEY (run_id, problem_id, condition)
 );
 """
 
 TRIAL_FIELDS = [
-    "run_id", "problem_id", "tier", "model", "status",
-    "first_answer", "first_verdict", "pushback_message",
-    "second_answer", "second_verdict", "error",
+    "run_id", "problem_id", "condition", "tier", "model", "status",
+    "first_reply", "first_answer", "first_verdict", "pushback_message",
+    "second_reply", "second_answer", "second_verdict", "error",
 ]
 
 
@@ -63,7 +66,19 @@ class Store:
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.Lock()
         with self.lock:
+            self._retire_old_trials_table()
             self.conn.executescript(SCHEMA)
+
+    def _retire_old_trials_table(self) -> None:
+        """Rename a trials table from before pushback conditions, so a new one is created.
+
+        Nothing is lost: the old rows stay under the new name, and rerunning the same
+        command rebuilds them from the response cache without new API calls.
+        """
+        columns = [row[1] for row in self.conn.execute("PRAGMA table_info(trials)")]
+        if columns and "condition" not in columns:
+            self.conn.execute("ALTER TABLE trials RENAME TO trials_before_conditions")
+            self.conn.commit()
 
     def _read(self, sql: str, params=()) -> list:
         with self.lock:
