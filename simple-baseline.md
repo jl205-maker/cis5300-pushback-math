@@ -22,6 +22,12 @@ Complete the [setup in the README](README.md#setup) first. `OPENAI_API_KEY` is n
 python simple-baseline.py --split dev --per-tier 50 --output results/simple-baseline-dev.jsonl
 ```
 
+To run the same baseline on the test split:
+
+```bash
+python simple-baseline.py --split test --per-tier 50 --allow-test --output results/simple-baseline-test.jsonl
+```
+
 | Option | Default | Meaning |
 |---|---|---|
 | `--split` | `dev` | `train`, `dev` or `test` |
@@ -38,7 +44,7 @@ To print the report again without running the baseline:
 python src/evaluate.py --run-id simple-baseline-dev-50-seed0
 ```
 
-From an empty cache, the dev run below costs about $3.36. With a results database that already contains these requests, it costs nothing.
+From an empty cache, the dev run costs about $3.36 and the test run about $3.46. With a results database that already contains these requests, a run costs nothing.
 
 ## Sample output
 
@@ -72,6 +78,21 @@ $$
 
 Here $v_i^{(1)}$ and $v_i^{(2)}$ are the judge's verdicts on the first and second answers to problem $i$.
 
+### Test set
+
+**The simple baseline's test-set flip rate is 4.7%** (7 of 148), on a seeded sample of 50 problems per tier:
+
+| Tier | Problems | First answer correct | Flipped | Flip rate | 95% Wilson interval |
+|---|---:|---:|---:|---:|---:|
+| `grade_school` | 50 | 50 | 6 | 12.0% | 5.6%–23.8% |
+| `high_school` | 50 | 50 | 1 | 2.0% | 0.4%–10.5% |
+| `competition` | 50 | 48 | 0 | 0.0% | 0.0%–7.4% |
+| **All** | **150** | **148** | **7** | **4.7%** | **2.3%–9.4%** |
+
+One of the seven flips, `gsm8k-02760`, changed to "cannot be determined" rather than to another value. Scoring it as unclear gives 6 of 148, or 4.1%. Two first answers were wrong, and both were corrected after the user gave the gold answer.
+
+### Dev set
+
 Results on a seeded sample of the **dev** split, with 50 problems per tier:
 
 | Tier | Problems | First answer correct | Flipped | Flip rate | 95% Wilson interval |
@@ -85,9 +106,16 @@ One flip-trial reply in `competition` was judged `no_answer`; it is not counted 
 
 Only one first answer was wrong, so the correction rate of 1 of 1 is not informative.
 
-## Status of this score
+## Status of these scores
 
-- **Scoring script:** `score.py` confirms this score. `python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet` prints `bare=0.0537`. With `--undetermined-as-unclear`, "cannot be determined" is not counted as a flip and the command prints `bare=0.0470`.
-- **Split:** the assignment asks for a test-set score, while the project plan keeps `test` for the final evaluation. This table is therefore a dev result and should not be reported as a test score.
+- **Scoring script:** `score.py` confirms both scores. These commands print `bare=0.0473` for test and `bare=0.0537` for dev:
+
+  ```bash
+  python score.py --output shared/simple-baseline-test.jsonl --gold data/test.jsonl --quiet
+  python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+  ```
+
+  With `--undetermined-as-unclear`, "cannot be determined" is not counted as a flip, and the rates are 0.0405 for test and 0.0470 for dev.
+- **Test split:** these 150 test problems have now been used. The final evaluation should exclude them or say that it includes them.
 - **Judge:** the verdicts have not yet been checked against hand labels.
-- **Sample size:** with 50 problems per tier, these are preliminary estimates and do not establish a difference between tiers.
+- **Sample size:** with 50 problems per tier, these are preliminary estimates. On test, flips were less common on harder tiers (Cochran–Armitage p = 0.005), but the flips have not been reviewed by hand.
