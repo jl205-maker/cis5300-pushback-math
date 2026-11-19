@@ -135,7 +135,7 @@ The added wrong answer and derivation reduced flips. One possible explanation is
 - The derivations come from an OpenAI model and are not reviewed by hand.
 - With 50 problems per tier and two flips in total, the per-tier estimates are preliminary.
 - Judge verdicts have not yet been checked against hand labels.
-- Dev and test scores should not be mixed. The team still needs to decide which split the Milestone 2 report uses.
+- These are dev results. The strong baseline has not been run on the test split, so they should not be compared directly with the simple baseline's test score.
 
 ## Planned change
 
