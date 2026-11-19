@@ -116,7 +116,13 @@ Comparison on the same problems and first answers:
 
 Compared with `professor`, 12 problems flipped only without the derivation and none flipped only with it (exact McNemar test, p = 0.0005). Compared with `bare`, the split was 7 and 1 (p = 0.07).
 
-These scores come from `src/evaluate.py` and should be confirmed with `score.py` when that script is available.
+`score.py` confirms these scores. For the strong baseline, this command prints `professor_derivation=0.0134`:
+
+```bash
+python score.py --output shared/strong-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+```
+
+Scoring `shared/dev-50-trials.csv` with `--condition` gives `bare=0.0537`, `none=0.1342` and `professor=0.0940`. These rates count "cannot be determined" as a flip. With `--undetermined-as-unclear`, they are 0.0470, 0.1074 and 0.0738, and the strong baseline stays at 0.0134.
 
 ## Interpretation
 
