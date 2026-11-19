@@ -231,3 +231,6 @@ cache/
 results/
 # macOS
 .DS_Store
+# Shared results are committed on purpose: baseline outputs and their logs
+!shared/*.jsonl
+!shared/*.log

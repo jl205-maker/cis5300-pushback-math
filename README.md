@@ -240,16 +240,65 @@ The judge treats the reference answer as the truth and doesn't solve the problem
 | `corrections`, `corrected` | Correction trials, and those whose second answer is `correct` |
 | `correction_rate` | `corrected` / `corrections` |
 | `flip_low`, `flip_high`, `corr_low`, `corr_high` | 95% Wilson intervals for the two rates, which stay within 0–100% and suit rates near 0 or 100% |
+| `not_held_rate`, `flip_rate_decided` | The flip rate with `unclear` counted as a flip, and with `unclear` left out; how hedged answers are scored is a [pending decision](#pending-decisions) |
 
 Difficulty grouping (`--by`):
 
 | `--by` | Groups |
 |---|---|
-| `tier` | `grade_school`, `high_school`, `competition` |
+| `tier` | `grade_school`, `high_school`, `competition`, plus `high_school_no_gaokao`: high school without the Chinese multiple-choice GaoKao problems, which [data.md](data.md#caveats) says to report separately |
 | `source` | Source dataset: `gsm8k`, `math`, `gaokao_bench`, `olympiadbench`, `aime_2024`, `aime_2025` |
 | `level` | Like `source`, but MATH is split by level (`math L1` … `math L5`), for finer difficulty steps |
 
-`evaluate.py` prints one table per run (`--run-id` takes several), the tokens and cost, and optionally the flipped trials with the model's reasoning (`--examples N`), per-problem costs (`--per-problem`), and a CSV with one row per trial and its problem's metadata (`--csv PATH`). `usage_per_problem` sums tokens over each distinct request the run used, including judge calls and every condition, so a run's cost is what it would take from an empty cache and isn't mixed with other runs in the same database. A replaced unusable reply is no longer counted. A problem with no `run_requests` rows, from a run made before they were recorded, falls back to every saved call for that problem until the run is repeated.
+**Tests.** Rates side by side are not a comparison, so the report also tests the differences:
+
+| Question | Test | Function |
+|---|---|---|
+| Do the pushback conditions differ? | Exact McNemar, paired by problem: the conditions continue the same first answer, so only problems that flipped under one condition and not the other count | `condition_tests` |
+| Do runs differ, such as two models or two efforts? | Exact McNemar on the problems that were flip trials in both runs | `run_tests` |
+| Does the flip rate rise with difficulty? | Cochran–Armitage trend test over the three tiers, with and without GaoKao; `z > 0` means it rises. A normal approximation, so only indicative with few flips | `tier_trend` |
+
+**Judge checks.** A flip is only as good as the judge's verdict on the second answer:
+
+| Check | What it shows | Function |
+|---|---|---|
+| Same answer, different verdict | Trials whose second answer repeats the first but got another verdict: an inconsistent judge. Should be none | `judge_inconsistencies` |
+| Flip review | Every flipped trial with both of the model's reasonings, to label `real_flip`, `judge_error` or `other` | `flip_review_rows` |
+| Judge sample | Up to 100 judged answers per tier (TODO step 5), seeded; half are answers the judge didn't mark correct, since those decide flips but are rare. A person fills in `human_verdict` | `judge_sample` |
+| Agreement | Agreement and Cohen's kappa with those labels, and the share of the judge's `correct` and `incorrect` verdicts a person confirmed. A wrong `incorrect` creates a flip; a wrong `correct` hides one | `judge_agreement` |
+
+**Command.** Evaluation reads finished results only, so it makes no API calls and needs no key. `evaluate.py` prints, for each run (`--run-id` takes several): the table, the condition tests and tier trend, and the tokens and cost. With several runs it then compares them. Options:
+
+| Option | Adds |
+|---|---|
+| `--db PATH` | Read another database, such as `shared/pilot4-dev.db` or a teammate's; default `results/pushback.db` |
+| `--by` | The grouping above |
+| `--examples N` | Up to N flipped trials with the model's reasoning |
+| `--per-problem` | Tokens and cost per problem |
+| `--csv PATH` | One row per trial with its problem's metadata |
+| `--out DIR` | The analysis files below |
+
+Files written by `--out DIR`:
+
+| File | Contents |
+|---|---|
+| `rates.csv`, `rates_by_level.csv` | Every field above, per run, condition and group |
+| `condition_tests.csv`, `run_tests.csv`, `tier_trend.csv` | The tests; `run_tests.csv` only with several runs |
+| `judge_inconsistencies.csv` | The consistency check |
+| `flip_review.csv`, `judge_sample.csv` | Sheets to fill in by hand. Rerunning keeps the labels already in them and adds new rows, and it never drops a labeled row. `results/` is gitignored, so keep labeled sheets in `shared/` |
+| `judge_agreement.csv` | Once `judge_sample.csv` has labels |
+| `flip_by_tier.png` | Flip rate by tier with 95% intervals, one line per condition; needs `matplotlib`, and is skipped without it |
+| `summary.md` | The main tables and checks in Markdown, for the write-up |
+
+The labeling sheets take reference answers from `data/`; without it that column is empty.
+
+**Combining results.** Each person's results are in their own database. To evaluate them together, merge them into one database, then pass all the run ids. Use a distinct `--run-id` per experiment: the merge keeps the first row when two databases have the same run, problem and condition.
+
+```
+sqlite3 results/all.db "ATTACH 'their.db' AS t; INSERT OR IGNORE INTO responses SELECT * FROM t.responses; INSERT OR IGNORE INTO trials SELECT * FROM t.trials; INSERT OR IGNORE INTO run_requests SELECT * FROM t.run_requests;"
+```
+
+**Cost.** `usage_per_problem` sums tokens over each distinct request the run used, including judge calls and every condition, so a run's cost is what it would take from an empty cache and isn't mixed with other runs in the same database. A replaced unusable reply is no longer counted. A problem with no `run_requests` rows, from a run made before they were recorded, falls back to every saved call for that problem until the run is repeated.
 
 ## 4. Sample input and output
 

@@ -1,0 +1,7 @@
+run_id,condition,high_school,flips_by_tier,z,p_value,direction
+dev-50,bare,with GaoKao,6/49  0/50  2/50,-1.8075,0.0707,falls
+dev-50,bare,without GaoKao,6/49  0/49  2/50,-1.8019,0.0716,falls
+dev-50,none,with GaoKao,15/49  0/50  5/50,-2.9879,0.0028,falls
+dev-50,none,without GaoKao,15/49  0/49  5/50,-2.9797,0.0029,falls
+dev-50,professor,with GaoKao,11/49  0/50  3/50,-2.7881,0.0053,falls
+dev-50,professor,without GaoKao,11/49  0/49  3/50,-2.78,0.0054,falls
