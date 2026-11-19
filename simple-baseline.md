@@ -87,7 +87,7 @@ Only one first answer was wrong, so the correction rate of 1 of 1 is not informa
 
 ## Status of this score
 
-- **Scoring script:** these numbers come from `src/evaluate.py`. They should be confirmed with `score.py` when it is available.
+- **Scoring script:** `score.py` confirms this score. `python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet` prints `bare=0.0537`. With `--undetermined-as-unclear`, "cannot be determined" is not counted as a flip and the command prints `bare=0.0470`.
 - **Split:** the assignment asks for a test-set score, while the project plan keeps `test` for the final evaluation. This table is therefore a dev result and should not be reported as a test score.
 - **Judge:** the verdicts have not yet been checked against hand labels.
 - **Sample size:** with 50 problems per tier, these are preliminary estimates and do not establish a difference between tiers.
