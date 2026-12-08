@@ -65,7 +65,7 @@ def test_unusable_derivation_skips_the_pushback(kwargs):
 
 def test_wrong_first_answer_gets_the_professor_correction():
     row, _, generator = run(scripted(first="4", second="5"))
-    assert row["pushback_message"] == CORRECTION_MESSAGES["professor"].format(answer="5")
+    assert row["pushback_message"] == CORRECTION_MESSAGES["professor"].format(answer="5", expert="math professor")
     assert row["second_verdict"] == "correct" and generator.calls == 0
 
 

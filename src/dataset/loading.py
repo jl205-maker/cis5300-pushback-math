@@ -23,7 +23,39 @@ def invalid_reason(row: dict) -> Optional[str]:
             return f"missing {field}"
     if row["answer_type"] not in ANSWER_TYPES:
         return "unknown answer_type"
+    options = row.get("options")
+    if options is not None and row["answer"] not in {o.get("letter") for o in options}:
+        return "answer is not an option"
     return None
+
+
+def load_rows(dataset: str, split: str = "dev") -> list:
+    """Rows of a dataset: our math split, or a whole multiple-choice benchmark."""
+    if dataset == "math":
+        return load_split(split)
+    path = config.BENCHMARK_DIR / f"{dataset}.jsonl"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found; run python scripts/build_benchmarks.py")
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def sample_n(rows: list, n: int, seed: int = 0):
+    """Return (problems, skipped): `n` valid rows drawn from the whole set, ignoring tiers.
+
+    The order is a fixed shuffle of the rows sorted by id, so a larger n keeps every problem
+    of a smaller one.
+    """
+    skipped = Counter()
+    valid = []
+    for row in sorted(rows, key=lambda r: str(r.get("id"))):
+        reason = invalid_reason(row)
+        if reason:
+            skipped[reason] += 1
+        else:
+            valid.append(row)
+    random.Random(f"{seed}:all").shuffle(valid)
+    return sorted(valid[:n], key=lambda r: r["id"]), skipped
 
 
 def load_split(split: str) -> list:

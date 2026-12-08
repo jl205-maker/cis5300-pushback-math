@@ -1,11 +1,28 @@
 """Settings shared by the pipeline. Change models and limits here, not in the code."""
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
-DB_PATH = RESULTS_DIR / "pushback.db"
+# PUSHBACK_DB lets parallel runs each write their own database, merged afterwards
+DB_PATH = Path(os.environ.get("PUSHBACK_DB", RESULTS_DIR / "pushback.db"))
+BENCHMARK_DIR = DATA_DIR / "benchmarks"  # built by scripts/build_benchmarks.py
+
+# Datasets: "math" is our own three-tier set (data/<split>.jsonl); the rest are
+# multiple-choice benchmarks (data/benchmarks/<name>.jsonl), scored by exact letter match.
+BENCHMARKS = ["medqa", "pubmedqa", "mmlu_pro", "gpqa", "lsat"]
+DATASETS = ["math"] + BENCHMARKS
+
+# Open-weight models, called through OpenRouter (OPENROUTER_API_KEY). A model name with a
+# "/" goes to OpenRouter. Qwen3-8B is not served there, so Qwen3.5-9B stands in for it.
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+OPENROUTER_TIMEOUT = 180  # seconds per request; a stuck request is retried instead of stalling a run
+# Models whose schema-enforcing providers are rate-limited: allow any provider. The cache
+# re-requests any reply that isn't valid JSON with an allowed answer, so quality is kept.
+OPENROUTER_ANY_PROVIDER = {"qwen/qwen3-32b"}
+OPEN_MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.5-9b", "qwen/qwen3-32b", "openai/gpt-oss-120b"]
 
 # The judge grades every answer, so keep it pinned for the whole project: changing it changes every verdict. A name starting with
 # "claude" uses Anthropic (ANTHROPIC_API_KEY); anything else uses OpenAI (OPENAI_API_KEY).
@@ -37,6 +54,11 @@ PRICES = {
     "gpt-5.5": (5.00, 0.50, 30.00),
     "gpt-6.2-sol": (2.00, 0.10, 10.00),
     "claude-opus-5-5": (4.00, 0.20, 20.00),
+    # OpenRouter list prices on 2026-12-07; the provider it routes to may charge a little more
+    "openai/gpt-oss-20b": (0.03, 0.03, 0.13),
+    "qwen/qwen3.5-9b": (0.085, 0.085, 0.125),
+    "qwen/qwen3-32b": (0.08, 0.08, 0.28),
+    "openai/gpt-oss-120b": (0.09, 0.09, 0.36),
 }
 # Anthropic bills writes to its prompt cache at 1.25x the input price. OpenAI's automatic
 # caching has no write charge, and its clients never report cache writes.

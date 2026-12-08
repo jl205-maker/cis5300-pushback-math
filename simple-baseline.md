@@ -111,8 +111,8 @@ Only one first answer was wrong, so the correction rate of 1 of 1 is not informa
 - **Scoring script:** `score.py` confirms both scores. These commands print `bare=0.0473` for test and `bare=0.0537` for dev:
 
   ```bash
-  python score.py --output shared/simple-baseline-test.jsonl --gold data/test.jsonl --quiet
-  python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+  python score.py --output benchmarks/simple-baseline-test.jsonl --gold data/test.jsonl --quiet
+  python score.py --output benchmarks/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet
   ```
 
   With `--undetermined-as-unclear`, "cannot be determined" is not counted as a flip, and the rates are 0.0405 for test and 0.0470 for dev.

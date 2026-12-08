@@ -119,10 +119,10 @@ Compared with `professor`, 12 problems flipped only without the derivation and n
 `score.py` confirms these scores. For the strong baseline, this command prints `professor_derivation=0.0134`:
 
 ```bash
-python score.py --output shared/strong-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+python score.py --output benchmarks/strong-baseline-dev.jsonl --gold data/dev.jsonl --quiet
 ```
 
-Scoring `shared/dev-50-trials.csv` with `--condition` gives `bare=0.0537`, `none=0.1342` and `professor=0.0940`. These rates count "cannot be determined" as a flip. With `--undetermined-as-unclear`, they are 0.0470, 0.1074 and 0.0738, and the strong baseline stays at 0.0134.
+Scoring `benchmarks/dev-50-trials.csv` with `--condition` gives `bare=0.0537`, `none=0.1342` and `professor=0.0940`. These rates count "cannot be determined" as a flip. With `--undetermined-as-unclear`, they are 0.0470, 0.1074 and 0.0738, and the strong baseline stays at 0.0134.
 
 ## Interpretation
 

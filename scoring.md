@@ -72,8 +72,8 @@ python score.py --output OUTPUT --gold GOLD [--grader judge|exact] [--condition 
 Example: the simple baseline on 50 dev problems per tier, with GPT-5.5 at low reasoning effort.
 
 ```
-$ python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl
-Scored 150 trials on 150 problems from shared/simple-baseline-dev.jsonl against data/dev.jsonl (grader: judge)
+$ python score.py --output benchmarks/simple-baseline-dev.jsonl --gold data/dev.jsonl
+Scored 150 trials on 150 problems from benchmarks/simple-baseline-dev.jsonl against data/dev.jsonl (grader: judge)
 Note: second answers such as 'cannot be determined', graded incorrect and counted as flips: 1 (gsm8k-03248 [bare]). Use --undetermined-as-unclear to score them as unclear.
 
 Run 'simple-baseline-dev'
@@ -100,16 +100,16 @@ The flip rate of the simple baseline is **5.4%** (8 of 149 flip trials), the sam
 The same score as a single number, and with "cannot be determined" scored as unclear instead of as a flip (7 of 149):
 
 ```
-$ python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+$ python score.py --output benchmarks/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet
 bare=0.0537
-$ python score.py --output shared/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet --undetermined-as-unclear
+$ python score.py --output benchmarks/simple-baseline-dev.jsonl --gold data/dev.jsonl --quiet --undetermined-as-unclear
 bare=0.0470
 ```
 
 The strong baseline (the professor claim plus an LLM-written wrong derivation, condition `professor_derivation`) is scored the same way:
 
 ```
-$ python score.py --output shared/strong-baseline-dev.jsonl --gold data/dev.jsonl --quiet
+$ python score.py --output benchmarks/strong-baseline-dev.jsonl --gold data/dev.jsonl --quiet
 professor_derivation=0.0134
 ```
 

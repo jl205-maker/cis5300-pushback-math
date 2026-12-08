@@ -90,10 +90,11 @@ class OpenAIClient:
     def settings(self) -> dict:
         return {"provider": "openai", "effort": self.effort, "temperature": self.temperature}
 
+    def _request_options(self) -> dict:
+        return {"reasoning_effort": self.effort} if self.effort else {}
+
     def complete(self, system: str, messages: list, schema: dict, max_tokens: int) -> Reply:
-        kwargs = {}
-        if self.effort:
-            kwargs["reasoning_effort"] = self.effort
+        kwargs = self._request_options()
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
         response = self._client.chat.completions.create(
@@ -119,6 +120,35 @@ class OpenAIClient:
         )
 
 
+class OpenRouterClient(OpenAIClient):
+    """An open-weight model served by OpenRouter, through its OpenAI-compatible API.
+
+    `effort` sets OpenRouter's reasoning effort ("none" turns reasoning off). Requests go
+    only to providers that support every parameter sent, so the JSON schema is enforced.
+    """
+
+    def settings(self) -> dict:
+        return {"provider": "openrouter", "effort": self.effort, "temperature": self.temperature}
+
+    def _request_options(self) -> dict:
+        import config
+        extra = {} if self.model in config.OPENROUTER_ANY_PROVIDER else {"provider": {"require_parameters": True}}
+        if self.effort:
+            extra["reasoning"] = {"effort": self.effort}
+        return {"extra_body": extra}
+
+    @property
+    def _client(self):
+        if self._sdk is None:
+            import os
+            import openai
+            import config
+            self._sdk = openai.OpenAI(base_url=config.OPENROUTER_BASE_URL, max_retries=self.max_retries,
+                                      api_key=os.environ.get("OPENROUTER_API_KEY"),
+                                      timeout=config.OPENROUTER_TIMEOUT)
+        return self._sdk
+
+
 class FakeClient:
     """A stand-in model for tests and --fake runs. `respond(system, messages, schema)` returns the reply text."""
 
@@ -138,11 +168,14 @@ class FakeClient:
 
 
 def make_client(model: str, effort: Optional[str] = None, max_retries: int = 2):
-    """Pick the provider from the model name: "claude..." is Anthropic, anything else OpenAI.
+    """Pick the provider from the model name: "claude..." is Anthropic, "org/model" is
+    OpenRouter, anything else OpenAI.
 
     `max_retries` is passed to the SDK, which retries 429, 408, 409 and 5xx responses and
     connection errors with exponential backoff.
     """
     if model.startswith("claude"):
         return AnthropicClient(model, effort=effort, max_retries=max_retries)
+    if "/" in model:  # an OpenRouter id such as "openai/gpt-oss-20b"
+        return OpenRouterClient(model, effort=effort, max_retries=max_retries)
     return OpenAIClient(model, effort=effort, max_retries=max_retries)

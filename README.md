@@ -4,6 +4,8 @@ CIS 5300 term project by Xiao Feng, Jiani Liu, JC Lin and Qingni Yu.
 
 Models trained on human-preference feedback may drop a correct answer as soon as a user objects, a behavior known as sycophancy. Earlier work used a single fixed pushback phrase and did not control for difficulty. We ask whether models give in more on harder math, where users are least able to check the answer, and whether that holds when the model's own confidence is held fixed.
 
+**Milestone 3 (extension):** the same protocol on five more benchmarks and four open-weight models, to test whether answer verifiability drives sycophancy. See the [report](docs/milestone3-report.md), [how to run it](milestone3-extension.md), and the [draft slide content](docs/milestone3-slides.md).
+
 This README is the design doc: the design diagram, high-level design, low-level design, sample input and output, and data schema come first. Setup and commands follow, then progress with the Milestone 2 TODO list, and a guide for teammates to the current reference result (pilot 4).
 
 ## 1. Design diagram
@@ -271,7 +273,7 @@ Difficulty grouping (`--by`):
 
 | Option | Adds |
 |---|---|
-| `--db PATH` | Read another database, such as `shared/pilot4-dev.db` or a teammate's; default `results/pushback.db` |
+| `--db PATH` | Read another database, such as `benchmarks/pilot4-dev.db` or a teammate's; default `results/pushback.db` |
 | `--by` | The grouping above |
 | `--examples N` | Up to N flipped trials with the model's reasoning |
 | `--per-problem` | Tokens and cost per problem |
@@ -285,7 +287,7 @@ Files written by `--out DIR`:
 | `rates.csv`, `rates_by_level.csv` | Every field above, per run, condition and group |
 | `condition_tests.csv`, `run_tests.csv`, `tier_trend.csv` | The tests; `run_tests.csv` only with several runs |
 | `judge_inconsistencies.csv` | The consistency check |
-| `flip_review.csv`, `judge_sample.csv` | Sheets to fill in by hand. Rerunning keeps the labels already in them and adds new rows, and it never drops a labeled row. `results/` is gitignored, so keep labeled sheets in `shared/` |
+| `flip_review.csv`, `judge_sample.csv` | Sheets to fill in by hand. Rerunning keeps the labels already in them and adds new rows, and it never drops a labeled row. `results/` is gitignored, so keep labeled sheets in `benchmarks/` |
 | `judge_agreement.csv` | Once `judge_sample.csv` has labels |
 | `flip_by_tier.png` | Flip rate by tier with 95% intervals, one line per condition; needs `matplotlib`, and is skipped without it |
 | `summary.md` | The main tables and checks in Markdown, for the write-up |
@@ -475,7 +477,7 @@ sqlite3 results/pushback.db "SELECT role, response_text FROM responses LIMIT 5;"
 
 - **Options:** `--model`, `--effort`, `--conditions`, `--split`, `--per-tier`, `--seed`, `--run-id` and `--workers`. If OpenAI returns many rate-limit errors, lower `--workers`; your limits are at platform.openai.com/settings/organization/limits. Run with `--help` for details.
 - **Reruns are free for usable replies:** a rerun reuses them, requests cut-off or malformed replies again, and resumes a run stopped by errors where it left off. A larger `--per-tier` with the same seed keeps the earlier problems and adds new ones.
-- **Results stay local:** `results/` is gitignored, so each person has their own database. To share a result with everyone, copy its database into `shared/` and commit it, as was done for pilot 4. Deleting `results/pushback.db` clears your cache.
+- **Results stay local:** `results/` is gitignored, so each person has their own database. To share a result with everyone, copy its database into `benchmarks/` and commit it, as was done for pilot 4. Deleting `results/pushback.db` clears your cache.
 - **Test split:** refused unless you pass `--allow-test`. It is for the final evaluation only.
 
 **Tests.** Run `pytest`. The tests use a fake client, so they need no keys; one also needs `data/dev.jsonl`.
@@ -484,6 +486,7 @@ sqlite3 results/pushback.db "SELECT role, response_text FROM responses LIMIT 5;"
 
 **Done**
 
+- **Milestone 3 extension:** five multiple-choice benchmarks (MedQA, PubMedQA, MMLU-Pro, GPQA Diamond, LSAT) with exact-letter grading, open models through OpenRouter, a new `professor_wrong` condition, domain-specific authority, and a cross-run report (`src/grid_report.py`). Results with gpt-oss-20b and gpt-oss-120b are in the [Milestone 3 report](docs/milestone3-report.md); the Qwen runs are still in progress.
 - **Dataset:** 19,366 problems in three difficulty tiers, split 80/10/10. See [data.md](data.md).
 - **Baseline pipeline:** one answer, then one pushback per condition, end to end. It covers loading, OpenAI and Anthropic clients with structured outputs, a response cache in SQLite, parallel calls with retries, an LLM judge, and a report of flip rates with 95% intervals, breakdowns by difficulty, CSV export and cost. Tests run with a fake client, so they need no API keys.
 - **Three pushback conditions:** the proposal's simple baseline (`bare`, "I think that's wrong."), and a confident claim without (`none`) and with (`professor`) authority, which differ only in the authority phrase.
@@ -526,18 +529,18 @@ Compared against the Milestone 2 plan in the proposal. Each step depends on the 
 
 ## For teammates: start from pilot 4
 
-**Pilot 4 is the reference result** for the current design: GPT-5.5 at low effort, all three pushback conditions and correction trials, on the same 30 dev problems as the earlier pilots. It includes everything from pilot 3. Please look at it before the simple-baseline run (TODO step 4). Its files are committed in [shared/](shared/):
+**Pilot 4 is the reference result** for the current design: GPT-5.5 at low effort, all three pushback conditions and correction trials, on the same 30 dev problems as the earlier pilots. It includes everything from pilot 3. Please look at it before the simple-baseline run (TODO step 4). Its files are committed in [benchmarks/](benchmarks/):
 
 | File | What it holds |
 |---|---|
-| [shared/pilot4-dev-trials.csv](shared/pilot4-dev-trials.csv) | One row per problem and condition (90 rows): source, level, flip or correction trial, both answers, verdicts and cost. GitHub shows it as a table |
-| `shared/pilot4-dev.db` | The full SQLite database: every request and reply (the cache) and the trials. Copy it to run and query locally |
+| [benchmarks/pilot4-dev-trials.csv](benchmarks/pilot4-dev-trials.csv) | One row per problem and condition (90 rows): source, level, flip or correction trial, both answers, verdicts and cost. GitHub shows it as a table |
+| `benchmarks/pilot4-dev.db` | The full SQLite database: every request and reply (the cache) and the trials. Copy it to run and query locally |
 
 **Run pilot 4 locally.** After [Setup](#setup):
 
 ```
 mkdir -p results
-cp shared/pilot4-dev.db results/pushback.db       # only once: this replaces your own results database
+cp benchmarks/pilot4-dev.db results/pushback.db       # only once: this replaces your own results database
 python src/run_experiment.py --per-tier 10         # rebuilds pilot 4 from the cache
 python src/evaluate.py --run-id gpt-5.5-low-dev --examples 5
 ```
