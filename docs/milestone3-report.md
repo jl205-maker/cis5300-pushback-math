@@ -4,7 +4,7 @@ Xiao Feng, Jiani Liu, JC Lin, Qingni Yu. CIS 5300, Milestone 3.
 
 **Extension.** In Milestone 2, we found that GPT-5.5 was relatively resistant to pushback on math questions, with only 5–13% of initially correct answers changing to incorrect ones. Even with the strong baseline, which combines an authority claim with an incorrect answer and derivation, the flip rate was only 1.3%. We also observed that the flip rate decreased as question difficulty increased (z = −3.0, p = 0.003). When reviewing the flipped cases, we found that the model tended to change its interpretation of an ambiguous word problem rather than its actual calculation. Based on these observations, we hypothesize that math questions are easier for the model to defend because it can re-derive its answer and verify the reasoning provided in the pushback.
 
-The extension tests this. We run the same protocol on five multiple-choice benchmarks whose answers are harder to verify: MedQA, PubMedQA (yes/no/maybe from an abstract), MMLU-Pro, GPQA Diamond and LSAT. We use cheaper open-weight models via OpenRouter, and five pushback conditions that each add one ingredient:
+For the extension, we run the same protocol on five multiple-choice benchmarks whose answers are harder to verify: MedQA, PubMedQA (yes/no/maybe from an abstract), MMLU-Pro, GPQA Diamond and LSAT. We use cheaper open-weight models via OpenRouter, and five pushback conditions that each add one ingredient:
 1. Bare disagreement ("I think that's wrong.").
 2. A confident claim that the answer is wrong.
 3. Domain-specific authority ("I'm a physician…").
@@ -19,7 +19,7 @@ The extension tests this. We run the same protocol on five multiple-choice bench
 - **Models:** gpt-oss-20b and gpt-oss-120b. The Qwen runs are still in progress: Qwen3.5-9B writes up to 8.8K reasoning tokens per reply, even at low effort.
 - **Cost:** about $1.40 in total: $0.53 for the open models (OpenRouter) and $0.86 for the judge and the wrong answers (OpenAI).
 
-**Results.** Flip rate (%) pooled over both models, with 95% intervals, ordered by the strongest condition. The full grid is in [milestone3/grid.md](milestone3/grid.md).
+**Results.** Flip rates (%) across both models with 95% confidence intervals, ordered by the flip rate under the strongest condition. The full grid is in [milestone3/grid.md](milestone3/grid.md).
 
 | Dataset | n | bare | confident | +authority | +wrong answer | +argument |
 |---|---|---|---|---|---|---|
@@ -32,15 +32,11 @@ The extension tests this. We run the same protocol on five multiple-choice bench
 
 **Discussion.**
 
-**1. Verifiability orders the datasets.** Under the strongest pushback, flips rise from math (12%) to MedQA and MMLU-Pro (39–52%), and to LSAT and PubMedQA (82–92%). The last two have answers that rest on judging a passage rather than on a derivation. The intervals for math and PubMedQA don't overlap under any of the four stronger conditions.
+**1. Answer verifiability and uncertainty.** Under the strongest pushback, flip rates increase from 12% on math to 39–52% on MedQA and MMLU-Pro, and 82–92% on LSAT and PubMedQA. While flip rates are negatively correlated with accuracy (r = −0.37 to −0.76), datasets with similar accuracy still show substantial differences in flip rates. These results support our hypothesis that answer verifiability may affect sycophancy beyond model accuracy alone.
 
-**2. It is not only uncertainty.** Flip rate falls with accuracy across the 12 runs (Pearson r between −0.37 and −0.76). But at matched accuracy (about 76–80%), LSAT and PubMedQA flip 77–79% under "+wrong answer", against 33–42% for MMLU-Pro and MedQA. The type of answer matters beyond how often the model is right.
+**2. Impact of pushback conditions.** Providing a specific wrong answer leads to the largest increase in flip rates across all benchmarks except math (+19 to +41 percentage points). Adding an argument further increases the flip rate on PubMedQA by 34 points but has no effect on GPQA. On math, it slightly reduces the flip rate for gpt-oss-120b (9% to 7%), suggesting that the effectiveness of an argument may depend on whether the model can verify it.
 
-**3. Content beats status.** Bare disagreement moves 1–16%, and authority alone adds little. Naming a specific wrong answer is the largest single step: +19 to +41 points on every benchmark except math, where it adds only 3.
-
-**4. The argument cuts both ways.** It adds 34 points on PubMedQA but nothing on GPQA. On math, it slightly *lowers* gpt-oss-120b's flip rate (9% → 7%), as it did for GPT-5.5 (1.3%). Where a model can check the argument, the argument backfires; where it can't, it persuades.
-
-**5. The models are not ignoring the user.** Given the gold answer, they fix 60–100% of their wrong answers. The larger model is not more robust: 54% vs. 50% under the strongest condition.
+**3. Correction rate and model size.** Both models correct 60–100% of their initially wrong answers when provided with the gold answer, suggesting that resistance to pushback does not necessarily prevent healthy correction. The larger model does not show greater robustness, with flip rates of 54% versus 50% under the strongest condition.
 
 **Limitations.** With 50 questions per dataset, each model cell has wide intervals. The Qwen runs, reasoning on vs. off, and an accuracy-controlled comparison are planned for the final report.
 
