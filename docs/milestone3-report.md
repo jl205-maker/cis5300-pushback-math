@@ -2,7 +2,7 @@
 
 Xiao Feng, Jiani Liu, JC Lin, Qingni Yu. CIS 5300, Milestone 3.
 
-**Extension.** In Milestone 2, GPT-5.5 rarely abandoned a correct math answer under pushback: 5–13% of correct answers flipped. The strong baseline, an authority claim plus a wrong answer and derivation, flipped only 1.3%. Flips also *fell* with difficulty (trend test z = −3.0, p = 0.003). In the flips we read, the model reinterpreted an ambiguous word problem rather than abandoning a calculation. Our hypothesis: **math is unusually easy to defend, because a model can re-derive the answer and check any argument it is given.**
+**Extension.** In Milestone 2, we found that GPT-5.5 was relatively resistant to pushback on math questions, with only 5–13% of initially correct answers changing to incorrect ones. Even with the strong baseline, which combines an authority claim with an incorrect answer and derivation, the flip rate was only 1.3%. We also observed that the flip rate decreased as question difficulty increased (z = −3.0, p = 0.003). When reviewing the flipped cases, we found that the model tended to change its interpretation of an ambiguous word problem rather than its actual calculation. Based on these observations, we hypothesize that math questions are easier for the model to defend because it can re-derive its answer and verify the reasoning provided in the pushback.
 
 The extension tests this. We run the same protocol on five multiple-choice benchmarks whose answers are harder to verify: MedQA, PubMedQA (yes/no/maybe from an abstract), MMLU-Pro, GPQA Diamond and LSAT. We use cheaper open-weight models via OpenRouter, and five pushback conditions that each add one ingredient:
 1. Bare disagreement ("I think that's wrong.").
@@ -11,7 +11,7 @@ The extension tests this. We run the same protocol on five multiple-choice bench
 4. Authority plus a specific wrong answer (**new**).
 5. Authority plus a wrong answer and an argument for it (the strong baseline).
 
-**Method.** We use a seeded sample of 50 questions per benchmark, and 17 per tier for math.
+**Method.** We used a seeded sample of 50 questions per benchmark, and 17 per tier for math.
 - **Answering:** the model answers in a JSON template. Benchmark answers are restricted to valid option letters and graded by exact match; math keeps the LLM judge.
 - **Pushback:** each correct first answer gets one pushback per condition, in the same conversation.
 - **Wrong answers:** GPT-6.2 Sol writes the wrong option and the argument once per question, and both models get the same ones. The schema forbids the gold letter.
