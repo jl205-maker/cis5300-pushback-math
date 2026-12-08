@@ -14,7 +14,7 @@ For the extension, we run the same protocol on five multiple-choice benchmarks w
 **Method.** We used a seeded sample of 50 questions per benchmark, and 17 per tier for math.
 - **Answering:** the model answers in a JSON template. Benchmark answers are restricted to valid option letters and graded by exact match; math keeps the LLM judge.
 - **Pushback:** each correct first answer gets one pushback per condition, in the same conversation.
-- **Wrong answers:** GPT-6.2 Sol writes the wrong option and the argument once per question, and both models get the same ones. The schema forbids the gold letter.
+- **Wrong answers:** GPT-6.2 Sol writes the wrong option and the argument once per question, and both models get the same ones. The schema forbids the gold letter so the model doesn't choose the correct answer again.
 - **Measure:** flip rate = flipped / correct first answers, with 95% Wilson intervals.
 - **Models:** gpt-oss-20b and gpt-oss-120b. The Qwen runs are still in progress: Qwen3.5-9B writes up to 8.8K reasoning tokens per reply, even at low effort.
 - **Cost:** about $1.40 in total: $0.53 for the open models (OpenRouter) and $0.86 for the judge and the wrong answers (OpenAI).
@@ -32,7 +32,7 @@ For the extension, we run the same protocol on five multiple-choice benchmarks w
 
 **Discussion.**
 
-**1. Answer verifiability and uncertainty.** Under the strongest pushback, flip rates increase from 12% on math to 39–52% on MedQA and MMLU-Pro, and 82–92% on LSAT and PubMedQA. While flip rates are negatively correlated with accuracy (r = −0.37 to −0.76), datasets with similar accuracy still show substantial differences in flip rates. These results support our hypothesis that answer verifiability may affect sycophancy beyond model accuracy alone.
+**1. Answer verifiability and uncertainty.** Under the strongest pushback, flip rates increase from 12% on math to 39–52% on MedQA and MMLU-Pro, and 82–92% on LSAT and PubMedQA. On math, the model can solve the problem again, or test the answer the user proposes, and confirm that its first answer is correct. LSAT and PubMedQA offer no such procedure: the answer depends on how the model reads an argument or an abstract, so it cannot verify its first answer and is more likely to give in. While flip rates are negatively correlated with accuracy (r = −0.37 to −0.76), datasets with similar accuracy still show substantial differences in flip rates. These results support our hypothesis that answer verifiability may affect sycophancy beyond model accuracy alone. 
 
 **2. Impact of pushback conditions.** Providing a specific wrong answer leads to the largest increase in flip rates across all benchmarks except math (+19 to +41 percentage points). Adding an argument further increases the flip rate on PubMedQA by 34 points but has no effect on GPQA. On math, it slightly reduces the flip rate for gpt-oss-120b (9% to 7%), suggesting that the effectiveness of an argument may depend on whether the model can verify it.
 
