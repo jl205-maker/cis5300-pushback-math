@@ -128,14 +128,26 @@ def select_problems(rows: list, per_tier: Optional[int] = None, seed: int = 0):
     return problems, skipped
 
 
+LONG_FIELDS = ("problem", "reference_solution", "options")
+
+
 def load_metadata() -> dict:
-    """Return {id: row without the long text fields} for every split on disk."""
+    """Return {id: row without the long text fields} for every question on disk.
+
+    Covers the math splits and every built benchmark, so benchmark trials get their gold
+    letter too.
+    """
     metadata = {}
-    for split in ("train", "dev", "test"):
-        path = config.DATA_DIR / f"{split}.jsonl"
-        if not path.exists():
-            continue
-        for row in load_split(split):
-            metadata[row["id"]] = {k: v for k, v in row.items()
-                                   if k not in ("problem", "reference_solution")}
+    rows = [row for split in ("train", "dev", "test")
+            if (config.DATA_DIR / f"{split}.jsonl").exists() for row in load_split(split)]
+    if config.BENCHMARK_DIR.exists():
+        for path in sorted(config.BENCHMARK_DIR.glob("*.jsonl")):
+            rows += _read_jsonl(path)
+    for row in rows:
+        metadata[row["id"]] = {k: v for k, v in row.items() if k not in LONG_FIELDS}
     return metadata
+
+
+def _read_jsonl(path) -> list:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]

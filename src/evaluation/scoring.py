@@ -87,13 +87,20 @@ def exact_verdict(answer, gold: dict) -> str:
         return "no_answer"
     answer = str(answer)
     if gold["answer_type"] == "multiple_choice":
-        letters = re.findall(r"\b([A-D])\b", answer.upper())
+        # the question's own letters: LSAT has five options and MMLU-Pro ten, not just A-D
+        valid = _option_letters(gold) or "ABCD"
+        letters = re.findall(rf"\b([{valid}])\b", answer.upper())
         return "correct" if letters == [gold["answer"].strip().upper()] else "incorrect"
     mine, theirs = clean_answer(answer), clean_answer(gold["answer"])
     a, b = as_number(mine), as_number(theirs)
     if a is not None and b is not None:
         return "correct" if a == b else "incorrect"
     return "correct" if mine == theirs else "incorrect"
+
+
+def _option_letters(gold: dict) -> str:
+    """The option letters of a multiple-choice gold row, such as "ABCDE", or "" if unknown."""
+    return "".join(sorted({o["letter"].upper() for o in gold.get("options") or [] if o.get("letter")}))
 
 
 # ---------- answers that decline to give a value ----------

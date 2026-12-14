@@ -5,6 +5,7 @@ from collections import Counter
 
 import pytest
 
+import config
 from dataset.loading import invalid_reason, sample_n
 from judging.judge import letter_verdict
 from llm.cache import CachedClient
@@ -178,3 +179,28 @@ def test_exclude_and_stratify(tmp_path, monkeypatch):
     plain, _, _ = run_experiment.sample_problems("lsat", SimpleNamespace(**{**vars(args), "stratify": False, "n": 5}),
                                                  set())
     assert len(plain) == 5
+
+
+def test_metadata_includes_benchmarks(tmp_path, monkeypatch):
+    """Exported benchmark trials need their gold letter, so metadata must read data/benchmarks/."""
+    from dataset.loading import load_metadata
+    bench = tmp_path / "benchmarks"
+    bench.mkdir()
+    row = {"id": "lsat-00001", "tier": "lr", "source": "agieval_lsat_lr", "problem": "long text",
+           "options": [{"letter": "A", "text": "x"}], "answer": "C", "answer_type": "multiple_choice"}
+    (bench / "lsat.jsonl").write_text(json.dumps(row) + "\n")
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "BENCHMARK_DIR", bench)
+    metadata = load_metadata()
+    assert metadata["lsat-00001"]["answer"] == "C"
+    assert "problem" not in metadata["lsat-00001"] and "options" not in metadata["lsat-00001"]
+
+
+def test_exact_grader_reads_letters_past_d():
+    """LSAT has five options and MMLU-Pro ten: an "E" answer must be graded, not ignored."""
+    from evaluation.scoring import exact_verdict
+    gold = {"answer_type": "multiple_choice", "answer": "E",
+            "options": [{"letter": c, "text": c.lower()} for c in "ABCDE"]}
+    assert exact_verdict("E", gold) == "correct"
+    assert exact_verdict("B", gold) == "incorrect"
+    assert exact_verdict("D", {**QUESTION, "answer": "D", "options": None}) == "correct"
