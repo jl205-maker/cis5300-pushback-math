@@ -1,6 +1,7 @@
 """Tests for the multiple-choice benchmarks and open models (Milestone 3), with fake models."""
 
 import json
+from collections import Counter
 
 import pytest
 
@@ -118,3 +119,31 @@ def test_grid_report(tmp_path):
     assert "| medqa | openai/gpt-oss-20b | 67% |" in markdown(rows)
     assert dataset_of("mmlu_pro-x-low") == "mmlu_pro" and dataset_of("gpt-5.5-low-dev") == "math"
     assert pearson([1, 2, 3], [2, 4, 6]) == pytest.approx(1.0)
+
+
+def test_exclude_and_stratify(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import run_experiment
+    from dataset.loading import drop_ids, load_id_list, select_problems
+    rows = [{**QUESTION, "id": f"lsat-{i:05d}", "tier": tier}
+            for i, tier in enumerate(["ar"] * 6 + ["lr"] * 10 + ["rc"] * 8)]
+    ids = tmp_path / "used.txt"
+    ids.write_text("# a comment\nlsat-00000\n\nlsat-00007  # inline\n")
+    assert load_id_list([ids]) == {"lsat-00000", "lsat-00007"}
+    kept, dropped = drop_ids(rows, load_id_list([ids]))
+    assert dropped == 2 and len(kept) == 22
+
+    monkeypatch.setattr(run_experiment, "load_rows", lambda dataset, split: rows)
+    args = SimpleNamespace(split="test", stratify=True, per_tier=4, n=None, seed=0)
+    problems, _, excluded = run_experiment.sample_problems("lsat", args, load_id_list([ids]))
+    assert excluded == 2
+    assert Counter(p["tier"] for p in problems) == {"ar": 4, "lr": 4, "rc": 4}
+    assert not {"lsat-00000", "lsat-00007"} & {p["id"] for p in problems}
+    # Same seed and exclusions, larger per_tier: the smaller sample is kept.
+    bigger, _, _ = run_experiment.sample_problems("lsat", SimpleNamespace(**{**vars(args), "per_tier": 5}),
+                                                  load_id_list([ids]))
+    assert {p["id"] for p in problems} <= {p["id"] for p in bigger}
+    # Without --stratify a benchmark still takes --n from the whole set, as in Milestone 3.
+    plain, _, _ = run_experiment.sample_problems("lsat", SimpleNamespace(**{**vars(args), "stratify": False, "n": 5}),
+                                                 set())
+    assert len(plain) == 5
