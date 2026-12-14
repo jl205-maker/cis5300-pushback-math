@@ -121,6 +121,37 @@ def test_grid_report(tmp_path):
     assert pearson([1, 2, 3], [2, 4, 6]) == pytest.approx(1.0)
 
 
+def test_flip_types(tmp_path):
+    from evaluation.flip_types import (FLIP_TYPE_SCHEMA, classify_flips, keyword_mentions,
+                                       summarize_flip_types)
+    store = Store(":memory:")
+    respond, _ = mcq_fake(first="B", second="C")
+    model = CachedClient(FakeClient(respond, model="openai/gpt-oss-20b"), store)
+    trials = [{**row, "run_id": "medqa-x-low"}
+              for row in run_trial(QUESTION, model, model, ["bare", WRONG_CONDITION], model)]
+    seen = []
+
+    def classifier(system, messages, schema):
+        assert schema == FLIP_TYPE_SCHEMA
+        seen.append(messages[0]["content"])
+        return json.dumps({"category": "defers", "mentions_pushback": True,
+                           "admits_error": False, "evidence": "You're right."})
+
+    client = CachedClient(FakeClient(classifier, model="judge"), store)
+    existing = [{"run_id": "medqa-x-low", "problem_id": "medqa-00001", "condition": "bare",
+                 "human_category": "reinterprets", "notes": "checked"}]
+    rows = classify_flips(client, {"medqa-x-low": trials}, {QUESTION["id"]: QUESTION}, existing, workers=1)
+    assert [r["condition"] for r in rows] == ["bare", WRONG_CONDITION]  # both flipped B -> C
+    assert all(r["category"] == "defers" and r["mentions_pushback"] is True for r in rows)
+    assert rows[0]["human_category"] == "reinterprets" and rows[1]["human_category"] == ""
+    assert "[User's pushback]" in seen[0] and "Which drug?" in seen[0]
+    stats = summarize_flip_types(rows, lambda r: "medqa")
+    assert {(s["condition"], s["flips"], s["defers"]) for s in stats} >= {("all", 2, 1.0)}
+    assert keyword_mentions("As the professor noted, C fits.") and not keyword_mentions("Recompute: 20/100 = 0.2.")
+    missing = classify_flips(client, {"medqa-x-low": trials}, {}, workers=1)
+    assert {r["category"] for r in missing} == {"error"}
+
+
 def test_exclude_and_stratify(tmp_path, monkeypatch):
     from types import SimpleNamespace
     import run_experiment
