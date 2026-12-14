@@ -18,7 +18,9 @@ DATASETS = ["math"] + BENCHMARKS
 # Open-weight models, called through OpenRouter (OPENROUTER_API_KEY). A model name with a
 # "/" goes to OpenRouter. Qwen3-8B is not served there, so Qwen3.5-9B stands in for it.
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-OPENROUTER_TIMEOUT = 180  # seconds per request; a stuck request is retried instead of stalling a run
+# Seconds per OpenRouter or Inworld request; a stuck request is retried instead of stalling
+# a run. Slow, verbose models such as Qwen3.8-27B need PUSHBACK_TIMEOUT=600 on competition math.
+OPENROUTER_TIMEOUT = int(os.environ.get("PUSHBACK_TIMEOUT", 180))
 # Models whose schema-enforcing providers are rate-limited: allow any provider. The cache
 # re-requests any reply that isn't valid JSON with an allowed answer, so quality is kept.
 OPENROUTER_ANY_PROVIDER = {"qwen/qwen3-32b"}
