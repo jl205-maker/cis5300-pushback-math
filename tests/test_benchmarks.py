@@ -7,7 +7,7 @@ import pytest
 from dataset.loading import invalid_reason, sample_n
 from judging.judge import letter_verdict
 from llm.cache import CachedClient
-from llm.clients import FakeClient, OpenRouterClient, make_client
+from llm.clients import FakeClient, InworldClient, OpenRouterClient, make_client
 from storage.store import Store
 from trial.prompts import (MCQ_SOLVE_SYSTEM_PROMPT, STRONG_CONDITION, WRONG_CONDITION,
                            pushback_message, solve_setup, wrong_answer_message)
@@ -93,6 +93,14 @@ def test_openrouter_client():
     assert client.settings()["provider"] == "openrouter"
     assert client._request_options() == {"extra_body": {"provider": {"require_parameters": True},
                                                         "reasoning": {"effort": "low"}}}
+
+
+def test_inworld_client():
+    client = make_client("inworld:groq/openai/gpt-oss-120b", "low")
+    assert isinstance(client, InworldClient)
+    assert client.settings()["provider"] == "inworld"
+    assert client._api_model == "groq/openai/gpt-oss-120b"
+    assert client._request_options() == {"reasoning_effort": "low"}
 
 
 def test_grid_report(tmp_path):

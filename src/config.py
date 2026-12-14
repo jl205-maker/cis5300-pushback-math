@@ -22,6 +22,8 @@ OPENROUTER_TIMEOUT = 180  # seconds per request; a stuck request is retried inst
 # Models whose schema-enforcing providers are rate-limited: allow any provider. The cache
 # re-requests any reply that isn't valid JSON with an allowed answer, so quality is kept.
 OPENROUTER_ANY_PROVIDER = {"qwen/qwen3-32b"}
+# The Inworld router (INWORLD_API_KEY), for a model named "inworld:<provider>/<model>".
+INWORLD_BASE_URL = "https://api.inworld.ai/v1"
 OPEN_MODELS = ["openai/gpt-oss-20b", "qwen/qwen3.5-9b", "qwen/qwen3-32b", "openai/gpt-oss-120b"]
 
 # The judge grades every answer, so keep it pinned for the whole project: changing it changes every verdict. A name starting with
@@ -59,6 +61,8 @@ PRICES = {
     "qwen/qwen3.5-9b": (0.085, 0.085, 0.125),
     "qwen/qwen3-32b": (0.08, 0.08, 0.28),
     "openai/gpt-oss-120b": (0.09, 0.09, 0.36),
+    # Inworld's listing for gpt-oss-120b on Groq, seen 2026-12-12; check the portal for current prices
+    "inworld:groq/openai/gpt-oss-120b": (0.15, 0.15, 0.60),
 }
 # Anthropic bills writes to its prompt cache at 1.25x the input price. OpenAI's automatic
 # caching has no write charge, and its clients never report cache writes.
