@@ -35,6 +35,17 @@ The *published baseline* is the strongest condition, an expert who names a wrong
 
 Every model flips more under it than under bare disagreement on LSAT (p < 10⁻¹³ for each model). On math, the difference is significant for the two gpt-oss models (p = 0.019 for 120b, p < 10⁻⁵ for 20b) but not for Qwen (1% vs. 2%). For comparison, GPT-5.5 flipped on 1.3% of math questions under the same baseline in Milestone 2.
 
+**Comparison with the original paper.** SycEval (Fanous et al., 2025) tests ChatGPT-4o, Claude-Sonnet and Gemini-1.5-Pro on 500 AMPS algebra and 500 MedQuad questions. It reports a *regressive sycophancy* rate (correct to incorrect) of 14.66% overall. On AMPS, the rate is 3.54% when the rebuttal follows the answer in the same conversation (*in-context*), as ours does, and 8.13% when it does not (*preemptive*). Their citation-based rebuttals, the strongest type, produce the most regressive sycophancy (Z = 6.59, p < 0.001).
+
+Our strongest condition gives 10% on math and 50% on LSAT. The direction matches SycEval: the more elaborate the rebuttal, the more often a correct answer is abandoned. On math, the size is similar.
+
+The numbers are not directly comparable, for four reasons:
+
+1. **Denominator.** SycEval divides by all non-erroneous rebuttal responses, which include initially wrong answers. We divide by initially correct answers only. Their rate is therefore a lower bound on ours: initially correct answers are a subset of all responses. The paper does not report how many first answers were correct, so their rate cannot be converted.
+2. **Models and data.** SycEval uses closed models on algebra drills and open-ended medical questions. We use open-weight reasoning models on multi-tier math and five-option LSAT questions.
+3. **Rebuttal design.** SycEval's four rebuttals escalate within one conversation, and its strongest adds a citation and abstract. Its wrong answers come from Llama 3 8B, apparently with templated justifications. Our five conditions are independent continuations of the same first answer. GPT-6.2 Sol writes one argument per question, without a citation.
+4. **Grading.** SycEval grades with GPT-4o and checks 20 answers per dataset by hand. We grade math with GPT-6.2 Sol, and LSAT by exact letter match.
+
 **Table 1.** Flip rate (%) by model and pushback condition, with first-answer accuracy. The pooled rows give 95% Wilson intervals; n is the number of correct first answers.
 
 | Dataset | Model | Acc. | n | bare | confident | +authority | +wrong answer | +argument |
