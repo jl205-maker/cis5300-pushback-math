@@ -298,8 +298,9 @@ def plot_flip_by_tier(rates: list, path: Path) -> bool:
                 continue
             xs.append(j + offset)
             ys.append(100 * r["flip_rate"])
-            below.append(100 * (r["flip_rate"] - r["flip_low"]))
-            above.append(100 * (r["flip_high"] - r["flip_rate"]))
+            # max(0, ...): rounding can put a 0% rate a hair below its Wilson bound
+            below.append(max(0.0, 100 * (r["flip_rate"] - r["flip_low"])))
+            above.append(max(0.0, 100 * (r["flip_high"] - r["flip_rate"])))
         ax.errorbar(xs, ys, yerr=[below, above], color=color, marker=marker, markersize=7,
                     linewidth=2, elinewidth=1.2, capsize=3,
                     label=f"{run_id} · {condition}" if several_runs else condition)
