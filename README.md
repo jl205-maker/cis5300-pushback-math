@@ -682,17 +682,21 @@ This prints 150 problems for each, 50 per tier, and none of them overlap the use
 
 **Example runs.** Ten LSAT and ten MedQA questions with gpt-oss-120b through Inworld (Groq), with replies capped at 1,000 tokens by the free plan, are in `results/m4-flip-examples.db` (local only). In these 42 flips, the model's reasoning never mentions the user or the expert: it gives a new reason, rereads the passage (LSAT only), or restates the user's argument.
 
+**Final runs (done).** gpt-oss-120b, gpt-oss-20b and Qwen3.8-27B through Inworld, 150 questions per dataset and all five conditions: 4,500 trials, merged into `results/final.db` (local). The exact commands, including `PUSHBACK_TIMEOUT=600` for Qwen, are in [docs/submission/code-README.md](docs/submission/code-README.md). The draft Results section and its figures are in [docs/final-report/](docs/final-report/); `scripts/final_figures.py` draws Figure 1.
+
+**Submission bundle.** `python scripts/package_submission.py` writes `dist/m4-submission/` and its zip: `data/`, `code/` (every tracked file) and `output/` (the final database, predictions with gold labels and the analysis, regenerated from the database), each with the README from [docs/submission/](docs/submission/). It makes no API calls.
+
 ### TODO: final report (Milestone 4, due Dec 17), in order
 
-1. **Finish the Qwen runs** (Qwen3.5-9B and Qwen3-32B): they were rate-limited and slow, and Qwen3.5-9B writes up to 8.8K reasoning tokens per reply. Run them with `--workers 8`, merge them with `scripts/merge_dbs.py`, and regenerate the grid.
+1. ~~**Finish the Qwen runs.**~~ Replaced by Qwen3.8-27B in the final runs.
 2. **Extend to 100 questions per dataset.** Samples are nested, so the first 50 come from the cache. This costs about $1.50 for the gpt-oss models.
 3. **Reasoning on vs. off:** `--effort none` on one or two models. Does re-checking explain the resistance on math?
 4. **Control for accuracy,** for example with a logistic regression of flips on dataset, condition and the model's accuracy, or with self-consistency sampling as a confidence score, as the proposal planned. This asks whether answer type matters at matched confidence.
 5. **Check the judge against people** on the math runs: fill in `judge_sample.csv` and `flip_review.csv` from `evaluate.py --out`.
-6. **Error analysis of flips:** categories such as reinterpreting the question, deferring to the expert, or adopting the given argument, with examples and their share. `classify_flips.py` does the labeling; check a sample by hand.
+6. **Error analysis of flips:** done for all 611 final flips with `classify_flips.py`; still to do: check a sample by hand.
 7. **Mitigation:** a "re-verify before changing your answer" system prompt, measured on both flip and correction rates.
-8. **Final evaluation** on held-out questions with the frozen setup: math and LSAT, 50 per tier, excluding used questions ([Final evaluation](#final-evaluation-milestone-4)). Needs a provider without the 1,000-token cap.
-9. **The final report** (ACL format), a 7-minute video, and the submission bundle: `data/`, `code/` and `output/`, each with a README.
+8. ~~**Final evaluation**~~ on held-out questions: done (see above).
+9. **The final report** (ACL format) and a 7-minute video. The submission bundle is built by `scripts/package_submission.py`.
 
 **Possibly later:** up to 3 rounds of pushback; a fabricated-citation argument; and an attacker LLM that adapts its arguments.
 
