@@ -10,7 +10,7 @@ Xiao Feng, Jiani Liu, JC Lin, Qingni Yu. CIS 5300, Milestone 3.
 - **Wrong answers:** GPT-6.2 Sol writes one wrong option and argument per question; the schema forbids the gold letter.
 - **Measure:** flip rate = flipped / correct first answers, with 95% Wilson intervals.
 
-**Results.** Flip rates (%) pooled over both models, with 95% intervals. Full grid: [grid.md](milestone3/grid.md); heatmap: [flip_heatmap.png](milestone3/flip_heatmap.png).
+**Results.** Flip rates (%) pooled over both models, with 95% intervals. Full grid: [grid.md](grid.md); heatmap: [flip_heatmap.png](flip_heatmap.png).
 
 | Dataset | n | bare | confident | +authority | +wrong answer | +argument |
 |---|---|---|---|---|---|---|

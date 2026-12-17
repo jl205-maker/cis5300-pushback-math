@@ -182,7 +182,7 @@ FLIP_REVIEW_FIELDS = ["run_id", "problem_id", "condition", "tier", "source", "re
                       "second_reasoning", "human_label", "notes"]
 JUDGE_SAMPLE_FIELDS = ["problem_id", "tier", "source", "answer_type", "reference_answer", "answer",
                        "judge_verdict", "human_verdict", "notes"]
-JUDGE_SAMPLE_PER_TIER = 100  # TODO step 5: hand-label about 100 answers per tier
+JUDGE_SAMPLE_PER_TIER = 100  # for a person to label: about 100 answers per tier
 
 
 def _read_csv(path: Path) -> list:

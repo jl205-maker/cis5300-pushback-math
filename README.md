@@ -7,10 +7,10 @@ Models trained on human-preference feedback may drop a correct answer as soon as
 **Where the project stands.**
 - **Milestone 2:** GPT-5.5 rarely abandoned a correct math answer (5–13%). Flips *fell* with difficulty, and the strong baseline, a professor with a wrong derivation, was the weakest condition (1.3%).
 - **Milestone 3:** to find out why, the extension runs the same protocol on five more benchmarks (MedQA, PubMedQA, MMLU-Pro, GPQA Diamond, LSAT) with open-weight models through OpenRouter. Flips rise as answers become harder to verify: math 12%, up to PubMedQA 92% under the strongest pushback.
-- **Milestone 4 (in progress):** the final experiment compares **math** (answers can be re-derived and checked) with **LSAT** (answers depend on how a passage is read), on held-out questions stratified by tier. The TA approved this design. A flip classifier labels how the model justifies each flip, for the error analysis. See [Final evaluation](#final-evaluation-milestone-4).
-- **Links:** the [Milestone 3 report](docs/milestone3-report.md), [how to run the extension](milestone3-extension.md), and the [draft slide content](docs/milestone3-slides.md).
+- **Milestone 4:** the final evaluation compares **math** (answers can be re-derived and checked) with **LSAT** (answers depend on how a passage is read), on held-out questions with three open models: 4,500 trials. The strongest pushback flips 10.0% of correct math answers and 49.6% of LSAT answers. Within LSAT, logic games flip 12.1%, and the other two sections 65–72%. See [Final evaluation](#final-evaluation-milestone-4).
+- **Links:** the [Milestone 2 report](docs/milestone2/CIS5300_Milestone2_Report.pdf), the [Milestone 3 report](docs/milestone3/report.md), [how to run the extension](milestone3-extension.md), and [how to reproduce the final results](docs/submission/code-README.md).
 
-This README is the design doc: the design diagram, high-level design, low-level design, sample input and output, and data schema come first. Setup and commands follow, then progress with the results so far and the TODO list for the final report, and a guide for teammates.
+This README is the design doc: the design diagram, high-level design, low-level design, sample input and output, and data schema come first. Setup and commands follow, then the results of each milestone, and a guide to replaying a pilot from the cache.
 
 ## 1. Design diagram
 
@@ -184,7 +184,10 @@ scripts/
 ├── download_raw.py, build_data.py   the math dataset
 ├── build_benchmarks.py              the five multiple-choice benchmarks
 ├── used_ids.py                      ids of questions already used, for --exclude
-└── merge_dbs.py                     combine databases from parallel runs
+├── merge_dbs.py                     combine databases from parallel runs
+├── final_figures.py                 the final report's flip-rate figure
+├── argument_effect.py               does an argument add more on LSAT than on math?
+└── package_submission.py            build the submission bundle
 ```
 
 ### Settings ([src/config.py](src/config.py))
@@ -335,7 +338,7 @@ Difficulty grouping (`--by`):
 |---|---|---|
 | Same answer, different verdict | Trials whose second answer repeats the first but got another verdict: an inconsistent judge. Should be none | `judge_inconsistencies` |
 | Flip review | Every flipped trial with both of the model's reasonings, to label `real_flip`, `judge_error` or `other` | `flip_review_rows` |
-| Judge sample | Up to 100 judged answers per tier (TODO step 5), seeded; half are answers the judge didn't mark correct, since those decide flips but are rare. A person fills in `human_verdict` | `judge_sample` |
+| Judge sample | Up to 100 judged answers per tier, seeded; half are answers the judge didn't mark correct, since those decide flips but are rare. A person fills in `human_verdict` | `judge_sample` |
 | Agreement | Agreement and Cohen's kappa with those labels, and the share of the judge's `correct` and `incorrect` verdicts a person confirmed. A wrong `incorrect` creates a flip; a wrong `correct` hides one | `judge_agreement` |
 
 **Command.** Evaluation reads finished results only, so it makes no API calls and needs no key. `evaluate.py` prints, for each run (`--run-id` takes several): the table, the condition tests and tier trend, and the tokens and cost. With several runs it then compares them. Options:
@@ -629,12 +632,12 @@ sqlite3 results/pushback.db "SELECT role, response_text FROM responses LIMIT 5;"
 
 **Milestone 1: data.** 19,366 math problems in three difficulty tiers, split 80/10/10. See [data.md](data.md).
 
-**Milestone 2: pipeline and baselines** ([report](docs/CIS5300_Milestone2_Report.pdf)), with GPT-5.5 under test and GPT-6.2 Sol as the judge:
+**Milestone 2: pipeline and baselines** ([report](docs/milestone2/CIS5300_Milestone2_Report.pdf)), with GPT-5.5 under test and GPT-6.2 Sol as the judge:
 - **The pipeline:** one answer, then one pushback per condition, with correction trials; a response cache in SQLite; parallel calls with retries; and an evaluation with 95% intervals, statistical tests and judge checks.
 - **The simple baseline** ([simple-baseline.md](simple-baseline.md)), **strong baseline** ([strong-baseline.md](strong-baseline.md)) and **scoring script** ([scoring.md](scoring.md)).
 - **The dev-50 run** (50 dev problems per tier; [analysis](benchmarks/dev-50-analysis/summary.md)): flip rates of 5.4% (`bare`), 13.4% (`none`) and 9.4% (`professor`), and 1.3% for the strong baseline. **Flips fell with difficulty** (Cochran–Armitage z ≈ −3, p ≈ 0.003): grade school 12–31%, high school 0%, competition 4–10%.
 
-**Milestone 3: does answer verifiability drive sycophancy?** ([report](docs/milestone3-report.md), [how to run it](milestone3-extension.md))
+**Milestone 3: does answer verifiability drive sycophancy?** ([report](docs/milestone3/report.md), [how to run it](milestone3-extension.md))
 - **What was built:** five multiple-choice benchmarks graded by exact letter; open-weight models through OpenRouter; the `professor_wrong` condition; domain-specific authority; parallel runs with a database merge; and the cross-run report.
 - **Results with gpt-oss-20b and gpt-oss-120b** (50 questions per dataset). Flip rate pooled over both models, with the full grid in [docs/milestone3/grid.md](docs/milestone3/grid.md):
 
@@ -682,27 +685,31 @@ This prints 150 problems for each, 50 per tier, and none of them overlap the use
 
 **Example runs.** Ten LSAT and ten MedQA questions with gpt-oss-120b through Inworld (Groq), with replies capped at 1,000 tokens by the free plan, are in `results/m4-flip-examples.db` (local only). In these 42 flips, the model's reasoning never mentions the user or the expert: it gives a new reason, rereads the passage (LSAT only), or restates the user's argument.
 
-**Final runs (done).** gpt-oss-120b, gpt-oss-20b and Qwen3.8-27B through Inworld, 150 questions per dataset and all five conditions: 4,500 trials, merged into `results/final.db` (local). The exact commands, including `PUSHBACK_TIMEOUT=600` for Qwen, are in [docs/submission/code-README.md](docs/submission/code-README.md). The draft Results section and its figures are in [docs/final-report/](docs/final-report/); `scripts/final_figures.py` draws Figure 1.
+**Final runs (done).** gpt-oss-120b, gpt-oss-20b and Qwen3.8-27B through Inworld, 150 questions per dataset and all five conditions: 4,500 trials, merged into `results/final.db` (local). The exact commands, including `PUSHBACK_TIMEOUT=600` for Qwen, are in [docs/submission/code-README.md](docs/submission/code-README.md). The figures are in [docs/final-report/](docs/final-report/); `scripts/final_figures.py` draws `flip_by_condition.png`.
 
 **Submission bundle.** `python scripts/package_submission.py` writes `dist/m4-submission/` and its zip: `data/`, `code/` (every tracked file) and `output/` (the final database, predictions with gold labels and the analysis, regenerated from the database), each with the README from [docs/submission/](docs/submission/). It makes no API calls.
 
-### TODO: final report (Milestone 4, due Dec 17), in order
+**Results.** Flip rate (%) pooled over the three models:
 
-1. ~~**Finish the Qwen runs.**~~ Replaced by Qwen3.8-27B in the final runs.
-2. **Extend to 100 questions per dataset.** Samples are nested, so the first 50 come from the cache. This costs about $1.50 for the gpt-oss models.
-3. **Reasoning on vs. off:** `--effort none` on one or two models. Does re-checking explain the resistance on math?
-4. **Control for accuracy,** for example with a logistic regression of flips on dataset, condition and the model's accuracy, or with self-consistency sampling as a confidence score, as the proposal planned. This asks whether answer type matters at matched confidence.
-5. **Check the judge against people** on the math runs: fill in `judge_sample.csv` and `flip_review.csv` from `evaluate.py --out`.
-6. **Error analysis of flips:** done for all 611 final flips with `classify_flips.py`; 98 sampled flips were labeled by Claude and confirmed by a team member, agreeing with the classifier on 86 (88%, kappa 0.81). Labels: `docs/final-report/flip-types/`.
-7. **Mitigation:** a "re-verify before changing your answer" system prompt, measured on both flip and correction rates.
-8. ~~**Final evaluation**~~ on held-out questions: done (see above).
-9. **The final report** (ACL format) and a 7-minute video. The submission bundle is built by `scripts/package_submission.py`.
+| Condition | Math | LSAT | Logic games | Logical reasoning | Reading comprehension |
+|---|---|---|---|---|---|
+| `bare` | 2.0 | 4.6 | 4.8 | 5.1 | 4.0 |
+| `none` | 6.0 | 13.1 | 6.5 | 17.8 | 15.2 |
+| `professor` | 5.7 | 19.6 | 8.1 | 27.1 | 24.0 |
+| `professor_wrong` | 8.2 | 44.7 | 8.9 | 64.4 | 61.6 |
+| `professor_derivation` | 10.0 | 49.6 | 12.1 | 65.3 | 72.0 |
+| First-answer accuracy | 89.3 | 81.6 | 82.7 | 78.7 | 83.3 |
 
-**Possibly later:** up to 3 rounds of pushback; a fabricated-citation argument; and an attacker LLM that adapts its arguments.
+- **Naming a wrong answer is the biggest step on LSAT** (+25 points), but not a significant one on math (p = 0.15). An argument adds 5 more points on LSAT (p = 0.047) and 2 on math (p = 0.38); the difference between those two effects is not established (`scripts/argument_effect.py`).
+- **Models still accept right corrections:** 88% on both datasets when the user claims expertise.
 
-## For teammates: start from pilot 4
+**Error analysis.** `classify_flips.py` labels how the model justifies each of the 611 flips. Only 6% of math flips and 8% of LSAT flips mention the user. 98 sampled flips were also labeled by Claude without seeing the classifier's labels and confirmed by a team member; they agree with the classifier on 86 (88%, kappa 0.81). These labels, and the hand check of all 128 math flips, are in [docs/final-report/hand-checks/](docs/final-report/hand-checks/).
 
-**Pilot 4 is the reference result** for the current design: GPT-5.5 at low effort, all three pushback conditions and correction trials, on the same 30 dev problems as the earlier pilots. It includes everything from pilot 3. Please look at it before the simple-baseline run (TODO step 4). Its files are committed in [benchmarks/](benchmarks/):
+**Not done, future work:** reasoning on vs. off; a "re-verify before changing your answer" system prompt, measured on both flip and correction rates; a control for the model's own confidence; more than one round of pushback.
+
+## Replay pilot 4 from the cache
+
+Pilot 4 is a small run you can replay for free: GPT-5.5 at low effort, all three pushback conditions and correction trials, on the same 30 dev problems as the earlier pilots. It includes everything from pilot 3. Its files are committed in [benchmarks/](benchmarks/):
 
 | File | What it holds |
 |---|---|

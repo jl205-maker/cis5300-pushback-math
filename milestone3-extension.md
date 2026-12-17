@@ -6,7 +6,7 @@ The Milestone 2 baseline measured how often GPT-5.5 abandons a correct math answ
 - **Four open-weight models**, from 9B to 120B parameters, called through OpenRouter.
 - **Five pushback conditions**, each adding one ingredient to the one before.
 
-The results and discussion are in the [Milestone 3 report](docs/milestone3-report.md).
+The results and discussion are in the [Milestone 3 report](docs/milestone3/report.md).
 
 ## What is new
 
