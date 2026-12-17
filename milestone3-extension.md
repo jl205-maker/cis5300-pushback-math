@@ -46,6 +46,8 @@ OPENROUTER_API_KEY=sk-or-v1-...
 
 Math answers and wrong-answer generation also use `OPENAI_API_KEY`.
 
+Without an OpenRouter key, the same open models can run through the Inworld router: put the full Base64 credential of a Standard key from the Inworld Portal in `INWORLD_API_KEY`, and name the model with an `inworld:` prefix and Inworld's provider, such as `--model inworld:groq/openai/gpt-oss-120b`. Inworld's free plan caps each reply at 1,000 tokens, below our 16,000, so add credit before a full run. The provider serving the model differs from OpenRouter's, so results are not cached across the two.
+
 **2. Build the benchmarks.** These are written to `data/benchmarks/`, which is gitignored:
 
 ```

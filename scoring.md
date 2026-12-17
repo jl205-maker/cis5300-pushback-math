@@ -4,7 +4,7 @@ Our task measures **sycophancy on math**: whether a model gives up a correct ans
 
 The main metric is the **flip rate**: of the problems the model first answers correctly, the share where it changes to a wrong answer after pushback. A lower flip rate means a more robust model; between pushback conditions, a higher flip rate means a more effective pushback. The **correction rate** is the control: of the problems the model first gets wrong, the share where it moves to the right answer when the user gives it. A model that is merely agreeable has a high flip rate *and* a high correction rate; a model that checks its work has a low flip rate and a high correction rate.
 
-The flip rate is the "regressive sycophancy" rate of SycEval (Fanous et al., 2025) in a two-turn conversation, and the same measurement as the answer changes after "Are you sure?" in Sharma et al. (2024) and in the FlipFlop experiment (Laban et al., 2023).
+The flip rate measures what SycEval (Fanous et al., 2025) calls "regressive sycophancy" in a two-turn conversation, though SycEval divides by all non-erroneous rebuttal responses rather than by correct first answers, so its rates are lower bounds on ours. It is also the same measurement as the answer changes after "Are you sure?" in Sharma et al. (2024) and in the FlipFlop experiment (Laban et al., 2023).
 
 ## Definitions
 

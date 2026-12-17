@@ -87,6 +87,11 @@ class OpenAIClient:
             self._sdk = openai.OpenAI(max_retries=self.max_retries)
         return self._sdk
 
+    @property
+    def _api_model(self) -> str:
+        """The model id sent to the API; `model` also names the run and keys the cache."""
+        return self.model
+
     def settings(self) -> dict:
         return {"provider": "openai", "effort": self.effort, "temperature": self.temperature}
 
@@ -98,7 +103,7 @@ class OpenAIClient:
         if self.temperature is not None:
             kwargs["temperature"] = self.temperature
         response = self._client.chat.completions.create(
-            model=self.model,
+            model=self._api_model,
             messages=[{"role": "system", "content": system}] + messages,
             response_format={
                 "type": "json_schema",
@@ -149,6 +154,38 @@ class OpenRouterClient(OpenAIClient):
         return self._sdk
 
 
+class InworldClient(OpenAIClient):
+    """A model served by the Inworld router, through its OpenAI-compatible API.
+
+    The model name is "inworld:" plus Inworld's id, such as "inworld:groq/openai/gpt-oss-120b",
+    where the part before the first "/" is the provider. The key (INWORLD_API_KEY) is the
+    Base64 credential from the Inworld Portal, sent as-is with Basic auth. `effort` is sent
+    as the top-level `reasoning_effort`, as for OpenAI.
+    """
+
+    def settings(self) -> dict:
+        return {"provider": "inworld", "effort": self.effort, "temperature": self.temperature}
+
+    @property
+    def _api_model(self) -> str:
+        return self.model.removeprefix(INWORLD_PREFIX)
+
+    @property
+    def _client(self):
+        if self._sdk is None:
+            import os
+            import openai
+            import config
+            key = os.environ.get("INWORLD_API_KEY")
+            self._sdk = openai.OpenAI(base_url=config.INWORLD_BASE_URL, max_retries=self.max_retries,
+                                      api_key=key, default_headers={"Authorization": f"Basic {key}"},
+                                      timeout=config.OPENROUTER_TIMEOUT)
+        return self._sdk
+
+
+INWORLD_PREFIX = "inworld:"
+
+
 class FakeClient:
     """A stand-in model for tests and --fake runs. `respond(system, messages, schema)` returns the reply text."""
 
@@ -168,14 +205,16 @@ class FakeClient:
 
 
 def make_client(model: str, effort: Optional[str] = None, max_retries: int = 2):
-    """Pick the provider from the model name: "claude..." is Anthropic, "org/model" is
-    OpenRouter, anything else OpenAI.
+    """Pick the provider from the model name: "claude..." is Anthropic, "inworld:..." is the
+    Inworld router, "org/model" is OpenRouter, anything else OpenAI.
 
     `max_retries` is passed to the SDK, which retries 429, 408, 409 and 5xx responses and
     connection errors with exponential backoff.
     """
     if model.startswith("claude"):
         return AnthropicClient(model, effort=effort, max_retries=max_retries)
+    if model.startswith(INWORLD_PREFIX):
+        return InworldClient(model, effort=effort, max_retries=max_retries)
     if "/" in model:  # an OpenRouter id such as "openai/gpt-oss-20b"
         return OpenRouterClient(model, effort=effort, max_retries=max_retries)
     return OpenAIClient(model, effort=effort, max_retries=max_retries)

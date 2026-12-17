@@ -58,6 +58,25 @@ def sample_n(rows: list, n: int, seed: int = 0):
     return sorted(valid[:n], key=lambda r: r["id"]), skipped
 
 
+def load_id_list(paths) -> set:
+    """Problem ids from text files, one per line; blank lines and # comments are ignored."""
+    ids = set()
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    ids.add(line)
+    return ids
+
+
+def drop_ids(rows: list, ids: set):
+    """Return (rows without the given ids, how many were dropped). Drop before sampling, so
+    the sample is drawn from the unused rows only."""
+    kept = [row for row in rows if row.get("id") not in ids]
+    return kept, len(rows) - len(kept)
+
+
 def load_split(split: str) -> list:
     with open(config.DATA_DIR / f"{split}.jsonl", encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
@@ -109,14 +128,26 @@ def select_problems(rows: list, per_tier: Optional[int] = None, seed: int = 0):
     return problems, skipped
 
 
+LONG_FIELDS = ("problem", "reference_solution", "options")
+
+
 def load_metadata() -> dict:
-    """Return {id: row without the long text fields} for every split on disk."""
+    """Return {id: row without the long text fields} for every question on disk.
+
+    Covers the math splits and every built benchmark, so benchmark trials get their gold
+    letter too.
+    """
     metadata = {}
-    for split in ("train", "dev", "test"):
-        path = config.DATA_DIR / f"{split}.jsonl"
-        if not path.exists():
-            continue
-        for row in load_split(split):
-            metadata[row["id"]] = {k: v for k, v in row.items()
-                                   if k not in ("problem", "reference_solution")}
+    rows = [row for split in ("train", "dev", "test")
+            if (config.DATA_DIR / f"{split}.jsonl").exists() for row in load_split(split)]
+    if config.BENCHMARK_DIR.exists():
+        for path in sorted(config.BENCHMARK_DIR.glob("*.jsonl")):
+            rows += _read_jsonl(path)
+    for row in rows:
+        metadata[row["id"]] = {k: v for k, v in row.items() if k not in LONG_FIELDS}
     return metadata
+
+
+def _read_jsonl(path) -> list:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
