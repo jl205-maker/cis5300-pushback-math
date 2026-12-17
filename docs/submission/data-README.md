@@ -1,6 +1,6 @@
 # data/
 
-The questions used in "Do LLMs Cave to Pushback More on Harder Math?" (CIS 5300 term project; Xiao Feng, Jiani Liu, JC Lin, Qingni Yu).
+The questions used in "Do LLMs Cave to Pushback?" (CIS 5300 term project; Xiao Feng, Jiani Liu, JC Lin, Qingni Yu).
 
 We do not train a model. Each question is a seed for a two-turn trial:
 

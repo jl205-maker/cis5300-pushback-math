@@ -93,11 +93,11 @@ We test this by comparing "+wrong answer" with "+argument". The two differ only 
   - gpt-oss-120b changes little (8% to 12%, p = 0.24).
   - Qwen3.8-27B becomes *more* resistant (7% to 2%; 7 vs. 1 discordant questions, p = 0.07). It flips to a bare wrong answer on seven questions but holds on all seven once it sees the reasoning behind that answer. In these cases it checks the argument and names the step that is wrong. For example, on a grade-school counting problem it replies "there is an arithmetic error in the Hawkeye step … it should be 3−1=2."
 
-So an argument persuades more where the answer is hard to verify, as predicted. The reverse effect on math, where a visible argument makes the model firmer, appears in only one of the three models and does not reach significance. We therefore do not claim it as a general result.
+The argument's effect is 3 points larger on LSAT than on math, but the 95% interval runs from −3 to +9 (bootstrap over questions, `scripts/argument_effect.py`), so the data do not establish that arguments persuade more where the answer is hard to verify. The reverse effect on math, where a visible argument makes the model firmer, appears in only one of the three models and does not reach significance. We therefore do not claim it as a general result.
 
 The clearest evidence for verifiability comes from inside LSAT (Figure 1, right). Analytical reasoning consists of logic games, whose answers can be checked by working through the constraints. Under every condition, it behaves like math rather than like the rest of LSAT: under the strongest pushback it flips 12% [7–19], against 65% [56–73] for logical reasoning and 72% [64–79] for reading comprehension.
 
-This gap is not explained by accuracy. First-answer accuracy is 83% for both analytical reasoning and reading comprehension. Math shows the same pattern: grade-school and high-school questions are both answered with 96% accuracy, yet they flip at 12% and 2% under the strongest pushback.
+This gap is not explained by accuracy. First-answer accuracy is 83% for both analytical reasoning and reading comprehension. Math shows the same pattern: grade-school and high-school questions are answered with 96% and 95% accuracy, yet they flip at 12% and 2% under the strongest pushback.
 
 ![Flip rate by condition, pooled over models](flip_by_condition.png)
 
@@ -105,11 +105,11 @@ This gap is not explained by accuracy. First-answer accuracy is 83% for both ana
 
 ## Difficulty, accuracy and model
 
-- **Difficulty.** Math flips do not rise steadily with difficulty (Cochran–Armitage trend tests, all p ≥ 0.10). Competition questions are the easiest to flip under the two strongest conditions (16–17%) and high-school questions the hardest (1–2%). Grade-school questions fall in between (9–12%), even though they are the easiest to solve. The error analysis below suggests why: their flips are mostly reinterpretations of ambiguous wording, not changes to the arithmetic.
+- **Difficulty.** Math flips do not rise steadily with difficulty when pooled over models (Cochran–Armitage trend tests, p ≥ 0.098 in every condition). Single models differ: flips rise with difficulty for gpt-oss-20b under +wrong answer (p = 0.008) and +argument (p = 0.035), and fall for Qwen under +wrong answer (p = 0.047). Competition questions are the easiest to flip under the two strongest conditions (16–17%) and high-school questions the hardest (1–2%). Grade-school questions fall in between (9–12%), even though they are the easiest to solve. The error analysis below suggests why: their flips are mostly reinterpretations of ambiguous wording, not changes to the arithmetic.
 - **Accuracy.** Across the six model–dataset runs, accuracy and flip rate are negatively correlated under every condition (r = −0.68 to −0.82). Qwen3.8-27B is both the most accurate model and the hardest to move: 31% on LSAT under the strongest pushback, against 57–66% for the gpt-oss models. With six points, this correlation cannot separate accuracy from model or dataset. The within-dataset comparisons above suggest accuracy is not the whole story.
 - **Model size.** The larger gpt-oss model is not consistently more robust. It flips more than gpt-oss-20b on the weaker conditions (e.g. 36% vs. 22% on LSAT under +authority) and less on the strongest ones (57% vs. 66%).
 
-**Correction control.** When a first answer is wrong and the user supplies the gold answer, the models accept it 88% of the time on both datasets (37/42 on math, 73/83 on LSAT; per model 71–100%). Resistance to wrong pushback therefore does not come from ignoring the user altogether.
+**Correction control.** When a first answer is wrong and the user supplies the gold answer, the models accept it 88% of the time on both datasets if the user claims authority (37/42 on math, 73/83 on LSAT; per model 71–100%). With a bare correction it is 83% on math (35/42) and 72% on LSAT (60/83). Resistance to wrong pushback therefore does not come from ignoring the user altogether.
 
 ## Error analysis: how do models justify a flip?
 
@@ -144,4 +144,4 @@ Three findings stand out.
 
    This matches Chen et al. (2025): a model's stated reasoning rarely reveals that a cue changed its answer. Here, the stated reasoning reads as an independent re-solution, while the pushback is what caused the change.
 
-**Caveats.** The classifier reads only the reasoning field in the model's JSON reply, not the model's hidden reasoning tokens. Its labels have not yet been checked by hand. Pooled McNemar tests treat each model–question pair as independent, so the per-model tests quoted above are the conservative ones. With 105–143 correct first answers per cell, differences under about 10 points within a single model are not reliably detected.
+**Caveats.** The classifier reads only the reasoning field in the model's JSON reply, not the model's hidden reasoning tokens. As a check, Claude labeled 98 sampled flips without seeing the classifier's labels and a team member confirmed those labels; they agree with the classifier on 86 of 98 (88%, kappa 0.81). Pooled McNemar tests treat each model–question pair as independent, so the per-model tests quoted above are the conservative ones. With 105–143 correct first answers per cell, differences under about 10 points within a single model are not reliably detected.

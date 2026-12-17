@@ -1,6 +1,6 @@
 # output/
 
-Predictions and analysis from the final evaluation of "Do LLMs Cave to Pushback More on Harder Math?" (CIS 5300 term project).
+Predictions and analysis from the final evaluation of "Do LLMs Cave to Pushback?" (CIS 5300 term project).
 
 The evaluation covers:
 

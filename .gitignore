@@ -234,3 +234,5 @@ results/
 # Shared results are committed on purpose: baseline outputs and their logs
 !shared/*.jsonl
 !shared/*.log
+# Unpacked copy of the submission bundle (85 MB)
+benchmarks/m4-submission/

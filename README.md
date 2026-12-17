@@ -1,4 +1,4 @@
-# Do LLMs Cave to Pushback More on Harder Math?
+# Do LLMs Cave to Pushback?
 
 CIS 5300 term project by Xiao Feng, Jiani Liu, JC Lin and Qingni Yu.
 
@@ -693,7 +693,7 @@ This prints 150 problems for each, 50 per tier, and none of them overlap the use
 3. **Reasoning on vs. off:** `--effort none` on one or two models. Does re-checking explain the resistance on math?
 4. **Control for accuracy,** for example with a logistic regression of flips on dataset, condition and the model's accuracy, or with self-consistency sampling as a confidence score, as the proposal planned. This asks whether answer type matters at matched confidence.
 5. **Check the judge against people** on the math runs: fill in `judge_sample.csv` and `flip_review.csv` from `evaluate.py --out`.
-6. **Error analysis of flips:** done for all 611 final flips with `classify_flips.py`; still to do: check a sample by hand.
+6. **Error analysis of flips:** done for all 611 final flips with `classify_flips.py`; 98 sampled flips were labeled by Claude and confirmed by a team member, agreeing with the classifier on 86 (88%, kappa 0.81). Labels: `docs/final-report/flip-types/`.
 7. **Mitigation:** a "re-verify before changing your answer" system prompt, measured on both flip and correction rates.
 8. ~~**Final evaluation**~~ on held-out questions: done (see above).
 9. **The final report** (ACL format) and a 7-minute video. The submission bundle is built by `scripts/package_submission.py`.

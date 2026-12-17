@@ -1,6 +1,6 @@
 # code/
 
-This folder has the code for "Do LLMs Cave to Pushback More on Harder Math?" (CIS 5300 term project; Xiao Feng, Jiani Liu, JC Lin, Qingni Yu).
+This folder has the code for "Do LLMs Cave to Pushback?" (CIS 5300 term project; Xiao Feng, Jiani Liu, JC Lin, Qingni Yu).
 
 The code measures **sycophantic flips**:
 
@@ -53,6 +53,9 @@ python src/grid_report.py --db $PUSHBACK_DB --like '%-final' --out results/check
 
 # Figure 1 of the report: flip rate by condition for each math tier and LSAT section
 python scripts/final_figures.py --db $PUSHBACK_DB --out results/check
+
+# RQ2: is the effect of adding an argument larger on LSAT than on math? (bootstrap interval)
+python scripts/argument_effect.py --db $PUSHBACK_DB
 ```
 
 To score the exported predictions against the gold labels directly, without the database, see `../output/README.md`.
